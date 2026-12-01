@@ -1,0 +1,435 @@
+import {
+  ContractStatus,
+  INITIAL_LAB_CONTRACTS,
+  LabContract,
+} from '@/data/contractsData';
+import { STAFF_MEMBERS } from '@/data/staffData';
+import { supabase } from '@/lib/supabase';
+import { StaffMember } from '@/types/laboratory';
+
+export const LOCAL_STORAGE_CONTRACTS_KEY = 'slipc_staff_lab_contracts_v1';
+export const CABINET_BROADCAST_CHANNEL = 'slipc_cabinet_contracts_sync_v1';
+export const CABINET_REALTIME_CHANNEL = 'slipc-cabinet-contracts-live';
+
+export interface StaffPerformerOption {
+  id: string;
+  contractName: string;
+  displayName: string;
+  roleLabel: string;
+}
+
+export const CABINET_STAFF_OPTIONS: StaffPerformerOption[] = [
+  {
+    id: 'sharipov',
+    contractName: 'Sharipov A.T.',
+    displayName: 'Professor Avez Sharipov, DSc',
+    roleLabel: 'Mudir',
+  },
+  {
+    id: 'tulyaganov',
+    contractName: 'Tulyaganov B.S.',
+    displayName: 'Tulyaganov Bobir Sobirovich, PhD',
+    roleLabel: 'Katta ilmiy xodim',
+  },
+  {
+    id: 'gulyamov',
+    contractName: 'Gulyamov Sh.Sh.',
+    displayName: "Gulyamov Shohid Sharofutdin o'g'li, PhD",
+    roleLabel: 'Katta ilmiy xodim',
+  },
+  {
+    id: 'zakirova',
+    contractName: 'Zakirova R.Yu.',
+    displayName: 'Zakirova Ruxsona Yunusovna, PhD',
+    roleLabel: 'Katta ilmiy xodim',
+  },
+  {
+    id: 'fayzullayev',
+    contractName: 'Fayzullayev D.T.',
+    displayName: 'Fayzullayev D.T.',
+    roleLabel: 'Kichik ilmiy xodim',
+  },
+  {
+    id: 'sulaymonova',
+    contractName: 'Sulaymonova N.J.',
+    displayName: 'Sulaymonova N.J.',
+    roleLabel: 'Kichik ilmiy xodim',
+  },
+  {
+    id: 'xayitboyeva',
+    contractName: 'Xayitboyeva Sh.X.',
+    displayName: 'Xayitboyeva Sh.X.',
+    roleLabel: 'Kichik ilmiy xodim',
+  },
+  {
+    id: 'xolboyeva',
+    contractName: "Xolboyeva M.O'.",
+    displayName: "Xolboyeva M.O’.",
+    roleLabel: 'Kichik ilmiy xodim',
+  },
+  {
+    id: 'yusupova',
+    contractName: 'Yusupova N.M.',
+    displayName: 'Yusupova N.M.',
+    roleLabel: 'Kichik ilmiy xodim',
+  },
+  {
+    id: 'abdumajidova',
+    contractName: 'Abdumajidova D.A.',
+    displayName: 'Abdumajidova D.A.',
+    roleLabel: 'Kichik ilmiy xodim',
+  },
+  {
+    id: 'abdushukurova',
+    contractName: 'Abdushukurova D.A.',
+    displayName: 'Abdushukurova D.A.',
+    roleLabel: 'Kichik ilmiy xodim',
+  },
+  {
+    id: 'zoitova',
+    contractName: 'Zoitova Z.T.',
+    displayName: 'Zoitova Z.T.',
+    roleLabel: 'Kichik ilmiy xodim',
+  },
+];
+
+export const CONTRACT_STATUS_LABELS: Record<ContractStatus, string> = {
+  hali_boshlanmagan: 'Hali boshlanmagan',
+  jarayonda: 'Jarayonda',
+  tugallangan: 'Tugallangan',
+};
+
+export const CONTRACT_STATUS_STYLES: Record<
+  ContractStatus,
+  {
+    card: string;
+    headerBorder: string;
+    innerBox: string;
+    select: string;
+    tag: string;
+  }
+> = {
+  hali_boshlanmagan: {
+    card: 'bg-amber-50/90 border-amber-300 hover:border-amber-400 shadow-xs',
+    headerBorder: 'border-amber-200/80',
+    innerBox: 'bg-amber-100/40 border-amber-200',
+    select: 'bg-amber-100 text-amber-900 border-amber-300 focus:ring-amber-200',
+    tag: 'bg-amber-200/80 text-amber-900 border-amber-300',
+  },
+  jarayonda: {
+    card: 'bg-sky-50/90 border-sky-300 hover:border-sky-400 shadow-xs',
+    headerBorder: 'border-sky-200/80',
+    innerBox: 'bg-sky-100/40 border-sky-200',
+    select: 'bg-sky-100 text-sky-900 border-sky-300 focus:ring-sky-200',
+    tag: 'bg-sky-200/80 text-sky-900 border-sky-300',
+  },
+  tugallangan: {
+    card: 'bg-emerald-50/90 border-emerald-300 hover:border-emerald-400 shadow-xs',
+    headerBorder: 'border-emerald-200/80',
+    innerBox: 'bg-emerald-100/40 border-emerald-200',
+    select: 'bg-emerald-100 text-emerald-900 border-emerald-300 focus:ring-emerald-200',
+    tag: 'bg-emerald-200/80 text-emerald-900 border-emerald-300',
+  },
+};
+
+function normalizePerformerText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[’‘`ʻʼ]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const STAFF_PERFORMER_MATCHERS: Record<string, RegExp[]> = {
+  sharipov: [
+    /(?<![a-z])sharipov(?:\s+a(?:\.?\s*t)?)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])a\.?\s*t\.?\s*sharipov(?![a-z])/i,
+    /(?<![a-z])avez\s+sharipov(?![a-z])/i,
+  ],
+  tulyaganov: [
+    /(?<![a-z])tulyaganov\s+b(?:\.?\s*s)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])b\.?\s*s\.?\s*tulyaganov(?![a-z])/i,
+    /(?<![a-z])tulyaganov\s+bobir(?![a-z])/i,
+  ],
+  gulyamov: [
+    /(?<![a-z])gulyamov(?:\s+sh(?:\.?\s*sh)?)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])sh\.?\s*sh\.?\s*gulyamov(?![a-z])/i,
+    /(?<![a-z])gulyamov\s+shohid(?![a-z])/i,
+  ],
+  zakirova: [
+    /(?<![a-z])zakirova\s+r(?:\.?\s*yu)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])r\.?\s*yu\.?\s*zakirova(?![a-z])/i,
+    /(?<![a-z])zakirova\s+ruxsona(?![a-z])/i,
+  ],
+  fayzullayev: [
+    /(?<![a-z])fayzullayev(?:\s+d(?:\.?\s*t)?)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])d\.?\s*t\.?\s*fayzullayev(?![a-z])/i,
+  ],
+  sulaymonova: [
+    /(?<![a-z])sulaymonova(?:\s+n(?:\.?\s*j)?)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])n\.?\s*j\.?\s*sulaymonova(?![a-z])/i,
+  ],
+  xayitboyeva: [
+    /(?<![a-z])xayitboyeva(?:\s+sh(?:\.?\s*x)?)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])sh\.?\s*x\.?\s*xayitboyeva(?![a-z])/i,
+  ],
+  xolboyeva: [
+    /(?<![a-z])xolboyeva(?:\s+m(?:\.?\s*o'?)?)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])m\.?\s*o'?\.?\s*xolboyeva(?![a-z])/i,
+  ],
+  yusupova: [
+    /(?<![a-z])yusupova(?:\s+n(?:\.?\s*m)?)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])n\.?\s*m\.?\s*yusupova(?![a-z])/i,
+  ],
+  abdumajidova: [
+    /(?<![a-z])abdumajidova(?:\s+d(?:\.?\s*a)?)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])d\.?\s*a\.?\s*abdumajidova(?![a-z])/i,
+  ],
+  abdushukurova: [
+    /(?<![a-z])abdushukurova(?:\s+d(?:\.?\s*a)?)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])d\.?\s*a\.?\s*abdushukurova(?![a-z])/i,
+  ],
+  zoitova: [
+    /(?<![a-z])zoi[td]ova(?:\s+z(?:\.?\s*t)?)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])z\.?\s*t\.?\s*zoi[td]ova(?![a-z])/i,
+  ],
+};
+
+/**
+ * Checks whether a contract's `performers` string includes the given staff member.
+ */
+export function matchesStaffPerformer(performers: string, staffId: string): boolean {
+  const matchers = STAFF_PERFORMER_MATCHERS[staffId];
+  if (!matchers || !performers) return false;
+  const normalized = normalizePerformerText(performers);
+  return matchers.some((regex) => regex.test(normalized));
+}
+
+/**
+ * Returns only the contracts assigned to the specified staff member.
+ */
+export function filterContractsForStaff(
+  contracts: LabContract[],
+  staffId: string
+): LabContract[] {
+  return contracts.filter((contract) =>
+    matchesStaffPerformer(contract.performers, staffId)
+  );
+}
+
+/**
+ * Toggles a staff member's canonical performer name inside a comma-separated `performers` string.
+ */
+export function toggleStaffInPerformers(
+  performers: string,
+  staffId: string
+): string {
+  const option = CABINET_STAFF_OPTIONS.find((item) => item.id === staffId);
+  if (!option) return performers;
+
+  const isSelected = matchesStaffPerformer(performers, staffId);
+  if (isSelected) {
+    const matchers = STAFF_PERFORMER_MATCHERS[staffId] || [];
+    const tokens = performers
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .filter((part) => {
+        const normalized = normalizePerformerText(part);
+        return !matchers.some((regex) => regex.test(normalized));
+      });
+    let next = tokens.join(', ');
+    if (matchesStaffPerformer(next, staffId)) {
+      for (const regex of matchers) {
+        const flags = regex.flags.includes('g') ? regex.flags : `${regex.flags}g`;
+        next = next.replace(new RegExp(regex.source, flags), '');
+      }
+      next = next
+        .replace(/\s*,\s*,+/g, ', ')
+        .replace(/^\s*,\s*|\s*,\s*$/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+    return next;
+  }
+
+  const trimmed = performers.trim().replace(/,+$/, '').trim();
+  return trimmed ? `${trimmed}, ${option.contractName}` : option.contractName;
+}
+
+/**
+ * Looks up a staff member eligible for an individual cabinet page by slug/id.
+ */
+export function getCabinetStaffById(id: string): StaffMember | undefined {
+  return STAFF_MEMBERS.find((member) => member.id === id && member.hasCabinet);
+}
+
+export function loadStoredContracts(): LabContract[] {
+  if (typeof window !== 'undefined') {
+    const cached = localStorage.getItem(LOCAL_STORAGE_CONTRACTS_KEY);
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      } catch {
+        // Fallback to initial contracts if cached JSON is corrupted
+      }
+    }
+  }
+  return INITIAL_LAB_CONTRACTS;
+}
+
+export function saveStoredContracts(contracts: LabContract[]): void {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(LOCAL_STORAGE_CONTRACTS_KEY, JSON.stringify(contracts));
+  }
+}
+
+export const LAB_CONTRACTS_TABLE = 'lab_contracts';
+
+function normalizeLabStatus(raw: unknown): ContractStatus {
+  if (raw === 'hali_boshlanmagan' || raw === 'jarayonda' || raw === 'tugallangan') {
+    return raw;
+  }
+  return 'jarayonda';
+}
+
+export function mapDbRowToLabContract(
+  row: Record<string, unknown>
+): LabContract {
+  return {
+    id: String(row.id ?? ''),
+    tr: Number(row.tr ?? 0),
+    number: String(row.number ?? ''),
+    period: String(row.period ?? ''),
+    amount: String(row.amount ?? '—'),
+    rawAmount: String(row.raw_amount ?? row.rawAmount ?? ''),
+    subject: String(row.subject ?? ''),
+    performers: String(row.performers ?? ''),
+    client: String(row.client ?? ''),
+    phone: String(row.phone ?? ''),
+    status: normalizeLabStatus(row.status),
+  };
+}
+
+export function mapLabContractToDbRow(
+  contract: LabContract
+): Record<string, unknown> {
+  return {
+    id: contract.id,
+    tr: contract.tr,
+    number: contract.number,
+    period: contract.period,
+    amount: contract.amount,
+    raw_amount: contract.rawAmount,
+    subject: contract.subject,
+    performers: contract.performers,
+    client: contract.client,
+    phone: contract.phone,
+    status: contract.status,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+export async function fetchLabContractsFromSupabase(): Promise<LabContract[]> {
+  const { data, error } = await supabase
+    .from(LAB_CONTRACTS_TABLE)
+    .select('*')
+    .order('tr', { ascending: true });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  if (!data || data.length === 0) {
+    const seedRows = INITIAL_LAB_CONTRACTS.map(mapLabContractToDbRow);
+    const { data: seeded, error: seedError } = await supabase
+      .from(LAB_CONTRACTS_TABLE)
+      .upsert(seedRows, { onConflict: 'id', ignoreDuplicates: true })
+      .select('*');
+
+    if (seedError) {
+      throw new Error(seedError.message);
+    }
+
+    return (seeded || INITIAL_LAB_CONTRACTS.map(mapLabContractToDbRow))
+      .map((row) => mapDbRowToLabContract(row as Record<string, unknown>))
+      .sort((a, b) => a.tr - b.tr);
+  }
+
+  return data.map((row) =>
+    mapDbRowToLabContract(row as Record<string, unknown>)
+  );
+}
+
+export async function createLabContractInSupabase(
+  contract: LabContract
+): Promise<LabContract> {
+  const { data, error } = await supabase
+    .from(LAB_CONTRACTS_TABLE)
+    .insert([mapLabContractToDbRow(contract)])
+    .select('*')
+    .single();
+
+  if (error || !data) {
+    throw new Error(
+      error?.message || "Shartnomani Supabase bazasiga saqlab bo'lmadi."
+    );
+  }
+
+  return mapDbRowToLabContract(data as Record<string, unknown>);
+}
+
+export async function updateLabContractInSupabase(
+  contract: LabContract
+): Promise<LabContract> {
+  const { data, error } = await supabase
+    .from(LAB_CONTRACTS_TABLE)
+    .update(mapLabContractToDbRow(contract))
+    .eq('id', contract.id)
+    .select('*')
+    .single();
+
+  if (error || !data) {
+    throw new Error(
+      error?.message || "Shartnomani Supabase bazasida yangilab bo'lmadi."
+    );
+  }
+
+  return mapDbRowToLabContract(data as Record<string, unknown>);
+}
+
+export async function updateLabContractStatusInSupabase(
+  id: string,
+  status: ContractStatus
+): Promise<LabContract> {
+  const { data, error } = await supabase
+    .from(LAB_CONTRACTS_TABLE)
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq('id', id)
+    .select('*')
+    .single();
+
+  if (error || !data) {
+    throw new Error(
+      error?.message || "Shartnoma holatini Supabase bazasida yangilab bo'lmadi."
+    );
+  }
+
+  return mapDbRowToLabContract(data as Record<string, unknown>);
+}
+
+export async function deleteLabContractInSupabase(id: string): Promise<void> {
+  const { error } = await supabase
+    .from(LAB_CONTRACTS_TABLE)
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    throw new Error(
+      error.message || "Shartnomani Supabase bazasidan o'chirib bo'lmadi."
+    );
+  }
+}

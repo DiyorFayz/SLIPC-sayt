@@ -532,13 +532,6 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                           <span className="truncate pr-1 text-[#12715A] font-medium">
                             {member.room[currentLang]}
                           </span>
-                          <a
-                            href={`mailto:${member.email}`}
-                            className="text-[#24356F] hover:text-[#12715A] p-1 rounded-md hover:bg-[#F3F5FB]"
-                            title={member.email}
-                          >
-                            <Mail className="w-3.5 h-3.5" />
-                          </a>
                         </div>
                       </div>
                     </div>

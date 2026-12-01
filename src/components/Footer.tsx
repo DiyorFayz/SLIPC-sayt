@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { Language } from '@/types/laboratory';
 import { TRANSLATIONS } from '@/data/translations';
 import { Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
@@ -180,6 +181,16 @@ export const Footer: React.FC<FooterProps> = ({
             >
               {t.navStaff}
             </button>
+            <Link
+              href="/shartnomalar"
+              className="hover:text-white transition-colors"
+            >
+              {currentLang === 'uz'
+                ? 'Shartnomalar'
+                : currentLang === 'ru'
+                ? 'Договоры'
+                : 'Contracts'}
+            </Link>
             <button
               onClick={onOpenPassport}
               className="hover:text-[#108A54] transition-colors cursor-pointer"

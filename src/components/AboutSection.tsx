@@ -500,13 +500,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ currentLang }) => {
                 </div>
                 <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-mono-sci text-slate-500">
                   <span>{member.room[currentLang]}</span>
-                  <a
-                    href={`mailto:${member.email}`}
-                    className="text-blue-600 hover:text-blue-800"
-                    title={member.email}
-                  >
-                    <Mail className="w-4 h-4" />
-                  </a>
                 </div>
               </div>
             ))}

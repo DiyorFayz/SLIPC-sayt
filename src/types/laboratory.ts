@@ -198,16 +198,16 @@ export interface ResearchProject {
 export type StaffCategory = 'all' | 'leadership' | 'researchers' | 'technicians' | 'quality';
 
 export interface StaffMember {
+  id: string;
   name: string;
   image: string;
   category: 'leadership' | 'researchers' | 'technicians' | 'quality';
+  hasCabinet?: boolean;
   title: Record<Language, string>;
   room: Record<Language, string>;
   roomCode: string;
   orcid?: string;
-  email: string;
   telegram?: string;
-  focus: Record<Language, string>;
   color: string;
 }
 
