@@ -10,6 +10,7 @@ import {
   LabContract,
 } from '@/data/contractsData';
 import {
+  ContractTrackingPatch,
   LAB_CONTRACTS_TABLE,
   createLabContractInSupabase,
   deleteLabContractInSupabase,
@@ -19,10 +20,12 @@ import {
   mapDbRowToLabContract,
   updateLabContractInSupabase,
   updateLabContractStatusInSupabase,
+  updateLabContractTrackingInSupabase,
 } from '@/lib/staffContracts';
 import {
   fetchUserProfile,
   isAvezSharipov,
+  isKomilaMamadaliyeva,
   UserProfile,
 } from '@/lib/supabaseContracts';
 import { ContractsBoard } from '@/components/ContractsBoard';
@@ -60,13 +63,16 @@ function upsertContractList(
 
 export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
   const member = getCabinetStaffById(params.slug);
-  const requiresAuth = member?.id === 'sharipov';
-  const canChangeStatus = member?.id === 'sharipov';
-  const canEditContract = member?.id === 'sharipov';
-  const canCreateContract = member?.id === 'sharipov';
-  const canDeleteContract = member?.id === 'sharipov';
+  const isSharipovCabinet = member?.id === 'sharipov';
+  const isKomilaCabinet = member?.id === 'mamadaliyeva';
+  const isAdminCabinet = isSharipovCabinet || isKomilaCabinet;
+  const requiresAuth = isAdminCabinet;
+  const canChangeStatus = isAdminCabinet;
+  const canEditContract = isAdminCabinet;
+  const canCreateContract = isAdminCabinet;
+  const canDeleteContract = isAdminCabinet;
 
-  // Supabase Auth state (used for Professor Avez Sharipov's cabinet)
+  // Supabase Auth state (used for admin cabinets: Avez Sharipov & Mamadaliyeva K.R.)
   const [session, setSession] = useState<Session | null>(null);
   const [authProfile, setAuthProfile] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(requiresAuth);
@@ -84,14 +90,22 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
   const [dbReady, setDbReady] = useState(false);
   const [realtimeConnected, setRealtimeConnected] = useState(false);
 
-  const isAuthorizedSharipov = useMemo(() => {
+  const isAuthorizedCabinetOwner = useMemo(() => {
     if (!requiresAuth) return true;
     if (!session?.user) return false;
+    if (isKomilaCabinet) {
+      return (
+        isKomilaMamadaliyeva(authProfile?.full_name, session.user.email) ||
+        isAvezSharipov(authProfile?.full_name, session.user.email) ||
+        authProfile?.role === 'admin'
+      );
+    }
     return (
       isAvezSharipov(authProfile?.full_name, session.user.email) ||
+      isKomilaMamadaliyeva(authProfile?.full_name, session.user.email) ||
       authProfile?.role === 'admin'
     );
-  }, [requiresAuth, session, authProfile]);
+  }, [requiresAuth, isKomilaCabinet, session, authProfile]);
 
   const hydrateAuthSession = useCallback(
     async (activeSession: Session | null) => {
@@ -164,7 +178,7 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
   // Load contracts & subscribe to Realtime only when authorized
   useEffect(() => {
     if (!member) return;
-    if (requiresAuth && (authLoading || !isAuthorizedSharipov)) return;
+    if (requiresAuth && (authLoading || !isAuthorizedCabinetOwner)) return;
 
     let active = true;
     let syncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -260,10 +274,13 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
       if (syncTimer) clearTimeout(syncTimer);
       supabase.removeChannel(channel);
     };
-  }, [member, requiresAuth, authLoading, isAuthorizedSharipov, params.slug, syncFromSupabaseSilently]);
+  }, [member, requiresAuth, authLoading, isAuthorizedCabinetOwner, params.slug, syncFromSupabaseSilently]);
 
   const staffContracts = useMemo(() => {
     if (!member) return [];
+    if (member.id === 'mamadaliyeva') {
+      return allContracts;
+    }
     return filterContractsForStaff(allContracts, member.id);
   }, [allContracts, member]);
 
@@ -306,7 +323,7 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
   }
 
   async function handleStatusChange(id: string, newStatus: ContractStatus) {
-    if (!canChangeStatus || !isAuthorizedSharipov) return;
+    if (!canChangeStatus || !isAuthorizedCabinetOwner) return;
     if (!dbReady) {
       throw new Error(
         "Supabase 'lab_contracts' jadvali ulanmagan. Avval supabase/lab_contracts.sql skriptini ishga tushiring."
@@ -317,7 +334,7 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
   }
 
   async function handleSaveEdit(edited: LabContract) {
-    if (!canEditContract || !isAuthorizedSharipov) return;
+    if (!canEditContract || !isAuthorizedCabinetOwner) return;
     if (!dbReady) {
       throw new Error(
         "Supabase 'lab_contracts' jadvali ulanmagan. Avval supabase/lab_contracts.sql skriptini ishga tushiring."
@@ -335,7 +352,7 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
   }
 
   async function handleCreateContract(created: LabContract) {
-    if (!canCreateContract || !isAuthorizedSharipov) return;
+    if (!canCreateContract || !isAuthorizedCabinetOwner) return;
     if (!dbReady) {
       throw new Error(
         "Supabase 'lab_contracts' jadvali ulanmagan. Avval supabase/lab_contracts.sql skriptini ishga tushiring."
@@ -346,7 +363,7 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
   }
 
   async function handleDeleteContract(id: string) {
-    if (!canDeleteContract || !isAuthorizedSharipov) return;
+    if (!canDeleteContract || !isAuthorizedCabinetOwner) return;
     if (!dbReady) {
       throw new Error(
         "Supabase 'lab_contracts' jadvali ulanmagan. Avval supabase/lab_contracts.sql skriptini ishga tushiring."
@@ -354,6 +371,17 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
     }
     await deleteLabContractInSupabase(id);
     setAllContracts((prev) => prev.filter((c) => c.id !== id));
+  }
+
+  async function handleUpdateTracking(id: string, patch: ContractTrackingPatch) {
+    if (!isAdminCabinet || !isAuthorizedCabinetOwner) return;
+    if (!dbReady) {
+      throw new Error(
+        "Supabase 'lab_contracts' jadvali ulanmagan. Avval supabase/lab_contracts.sql skriptini ishga tushiring."
+      );
+    }
+    const updatedRow = await updateLabContractTrackingInSupabase(id, patch);
+    setAllContracts((prev) => upsertContractList(prev, updatedRow));
   }
 
   if (!member) {
@@ -441,7 +469,11 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="a.sharipov@slipc-lab.uz"
+                      placeholder={
+                        isKomilaCabinet
+                          ? 'mamadaliyeva@slipc-lab.uz'
+                          : 'a.sharipov@slipc-lab.uz'
+                      }
                       className="w-full pl-10 pr-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F2942]/15 focus:border-[#0F2942]"
                     />
                   </div>
@@ -503,8 +535,8 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
     );
   }
 
-  // Logged into Supabase Auth, but NOT as Professor Avez Sharipov
-  if (requiresAuth && session && !isAuthorizedSharipov) {
+  // Logged into Supabase Auth, but NOT authorized for this admin cabinet
+  if (requiresAuth && session && !isAuthorizedCabinetOwner) {
     return (
       <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-2xl border border-[#DDE2EF] shadow-lg p-8 text-center space-y-4">
@@ -515,9 +547,18 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
             Kirish taqiqlangan
           </h1>
           <p className="text-sm text-[#5C6478]">
-            Ushbu kabinet faqat <strong>Professor Avez Sharipov</strong> hisobi
-            orqali ochiladi. Hozirgi hisob ({session.user.email}) uchun ruxsat
-            yo&apos;q.
+            {isKomilaCabinet ? (
+              <>
+                Ushbu admin kabinet faqat <strong>{member.name}</strong> yoki
+                administrator hisobi orqali ochiladi.
+              </>
+            ) : (
+              <>
+                Ushbu admin kabinet faqat <strong>Professor Avez Sharipov</strong>{' '}
+                yoki administrator hisobi orqali ochiladi.
+              </>
+            )}{' '}
+            Hozirgi hisob ({session.user.email}) uchun ruxsat yo&apos;q.
           </p>
           <div className="flex items-center justify-center gap-3 pt-2">
             <button
@@ -639,15 +680,9 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
 
             <div className="flex-1 min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-mono font-semibold text-[#12715A] bg-[#E3F1EC] px-2.5 py-0.5 rounded-full">
-                  {member.room.uz}
-                </span>
-                <span className="text-[10px] font-mono font-semibold text-[#5C6478] bg-[#E6EAF5]/70 px-2 py-0.5 rounded-md">
-                  {member.roomCode}
-                </span>
                 <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[#0F2942] bg-slate-100 px-2.5 py-0.5 rounded-full">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#108A54]" />
-                  <span>Shaxsiy kabinet</span>
+                  <span>{isAdminCabinet ? 'Admin kabinet' : 'Shaxsiy kabinet'}</span>
                 </span>
               </div>
 
@@ -657,6 +692,9 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
                 </h1>
                 <p className="text-xs sm:text-sm text-[#24356F] font-semibold mt-0.5">
                   {member.title.uz}
+                </p>
+                <p className="text-xs italic text-[#475569] mt-2 leading-relaxed border-l-2 border-[#108A54]/60 pl-2.5 max-w-2xl">
+                  &ldquo;{member.quote.uz}&rdquo;
                 </p>
               </div>
 
@@ -697,7 +735,9 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
             Xodim shartnomalari
           </h2>
           <p className="text-xs sm:text-sm text-[#475569] mt-1 font-body">
-            Faqat {member.name} ishtirok etgan shartnomalar ro&apos;yxati
+            {isKomilaCabinet
+              ? "Barcha laboratoriya shartnomalari (admin boshqaruv kabineti — barcha o'zgarishlar real vaqtda saqlanadi)"
+              : `Faqat ${member.name} ishtirok etgan shartnomalar ro'yxati`}
           </p>
         </div>
 
@@ -712,6 +752,7 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
           onDeleteContract={
             canDeleteContract ? handleDeleteContract : undefined
           }
+          onUpdateTracking={isAdminCabinet ? handleUpdateTracking : undefined}
           nextTr={nextTr}
           defaultPerformers="Sharipov A.T."
           canChangeStatus={canChangeStatus}

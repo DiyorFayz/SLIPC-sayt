@@ -42,12 +42,11 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ currentLang }) => {
         ru: "Заведующий лабораторией SLIPC, профессор",
         en: "Head of SLIPC Laboratory, Professor"
       },
-      room: {
-        uz: "In Vivo Farmakologiya",
-        ru: "In Vivo Фармакология",
-        en: "In Vivo Pharmacology"
+      quote: {
+        uz: "Har bir aniq tajriba — inson salomatligi sari tashlangan ishonchli qadamdir.",
+        ru: "Каждый точный эксперимент — уверенный шаг к здоровью человека.",
+        en: "Every precise experiment is a confident step toward human health."
       },
-      roomCode: "LAB-PH-102",
       email: "a.sharipov@slipc-lab.uz",
       color: "#FF585D"
     },
@@ -59,12 +58,11 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ currentLang }) => {
         ru: "Старший научный сотрудник, PhD",
         en: "Senior Research Scientist, PhD"
       },
-      room: {
-        uz: "HPLC Xromatografiya",
-        ru: "ВЭЖХ Хроматография",
-        en: "HPLC Chromatography"
+      quote: {
+        uz: "Xromatografiya aniqligi — dori xavfsizligi va samaradorligining mustahkam poydevoridir.",
+        ru: "Точность хроматографии — надёжный фундамент безопасности и эффективности лекарств.",
+        en: "Chromatographic precision is the solid foundation of drug safety and efficacy."
       },
-      roomCode: "LAB-HP-201",
       email: "b.tulyaganov@slipc-lab.uz",
       color: "#782AEB"
     },
@@ -76,12 +74,11 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ currentLang }) => {
         ru: "Старший научный сотрудник, PhD",
         en: "Senior Research Scientist, PhD"
       },
-      room: {
-        uz: "In Vitro & Hujayra",
-        ru: "In Vitro & Клетки",
-        en: "In Vitro & Cell Biology"
+      quote: {
+        uz: "Hujayra darajasidagi kuzatuv ertangi kun davolash usullarini belgilab beradi.",
+        ru: "Наблюдения на клеточном уровне определяют методы лечения завтрашнего дня.",
+        en: "Observations at the cellular level shape the therapies of tomorrow."
       },
-      roomCode: "LAB-IV-101",
       email: "sh.gulyamov@slipc-lab.uz",
       color: "#0072CE"
     },
@@ -93,12 +90,11 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ currentLang }) => {
         ru: "Младший научный сотрудник",
         en: "Junior Research Scientist"
       },
-      room: {
-        uz: "Fitokimyo & Farm Tex",
-        ru: "Фитохимия & Фармтех",
-        en: "Phytochemistry & Pharm Tech"
+      quote: {
+        uz: "Tabiat xazinasidagi har bir molekula zamonaviy farmakologiya bilan shifoga aylanadi.",
+        ru: "Каждая молекула из сокровищницы природы становится лекарством через фармакологию.",
+        en: "Every molecule from nature's treasury becomes healing through modern pharmacology."
       },
-      roomCode: "LAB-PC-301",
       email: "d.fayzullayev@slipc-lab.uz",
       color: "#FFB81C"
     },
@@ -110,12 +106,11 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ currentLang }) => {
         ru: "Младший научный сотрудник",
         en: "Junior Research Scientist"
       },
-      room: {
-        uz: "Biokimyo & Enzimologiya",
-        ru: "Биохимия & Энзимология",
-        en: "Biochemistry & Enzymology"
+      quote: {
+        uz: "Biokimyoviy muvozanatni anglash — kasallik ildizini chuqur tushunish demakdir.",
+        ru: "Понимание биохимического баланса — ключ к глубокому пониманию природы болезни.",
+        en: "Understanding biochemical balance is the key to understanding the root of disease."
       },
-      roomCode: "LAB-BC-202",
       email: "n.sulaymonova@slipc-lab.uz",
       color: "#009F4D"
     }
@@ -247,8 +242,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ currentLang }) => {
                   <CometCard rotateDepth={15}>
                     <div className="relative rounded-sm overflow-hidden border-2 border-slate-200 bg-white shadow-sm hover:shadow-md hover:border-emerald-600 transition-all">
                       <img
-                        src="/certificate.jpg"
+                        src="/certificate.webp"
                         alt={t.licenseCertName}
+                        width={718}
+                        height={1024}
                         loading="lazy"
                         decoding="async"
                         className="w-full h-auto object-cover block"
@@ -372,8 +369,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ currentLang }) => {
                   <CometCard rotateDepth={15}>
                     <div className="relative rounded-sm overflow-hidden border-2 border-slate-200 bg-white shadow-sm hover:shadow-md hover:border-emerald-600 transition-all">
                       <img
-                        src={glpPage === 1 ? '/glp-certificate-p1.jpg' : '/glp-certificate-p2.jpg'}
+                        src={glpPage === 1 ? '/glp-certificate-p1.webp' : '/glp-certificate-p2.webp'}
                         alt={t.glpCertName}
+                        width={glpPage === 1 ? 890 : 911}
+                        height={1280}
                         loading="lazy"
                         decoding="async"
                         className="w-full h-auto object-cover block"
@@ -486,20 +485,17 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ currentLang }) => {
                       style={{ borderColor: member.color }}
                     />
                     <div>
-                      <span className="font-mono-sci text-xs font-bold px-1.5 py-0.5 rounded-xs bg-white text-slate-700 border border-slate-200 inline-block mb-1">
-                        {member.roomCode}
-                      </span>
                       <h4 className="text-sm font-bold text-slate-900 leading-snug">
                         {member.name}
                       </h4>
                     </div>
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed mb-3">
+                  <p className="text-xs text-slate-600 leading-relaxed mb-2">
                     {member.title[currentLang]}
                   </p>
-                </div>
-                <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-mono-sci text-slate-500">
-                  <span>{member.room[currentLang]}</span>
+                  <p className="text-xs italic text-slate-500 leading-relaxed border-l-2 border-[#108A54]/60 pl-2.5">
+                    &ldquo;{member.quote[currentLang]}&rdquo;
+                  </p>
                 </div>
               </div>
             ))}

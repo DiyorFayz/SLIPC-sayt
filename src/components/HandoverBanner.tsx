@@ -54,16 +54,16 @@ export const HandoverBanner: React.FC<HandoverBannerProps> = ({ currentLang }) =
             <picture>
               <source
                 type="image/webp"
-                srcSet="/images/certificate-handover-4k.webp 2560w, /images/certificate-handover.webp 1200w"
+                srcSet="/images/certificate-handover.webp 1200w, /images/certificate-handover-4k.webp 1920w"
                 sizes="(min-width: 1024px) 45vw, 100vw"
               />
               <img
-                src="/images/certificate-handover-4k.webp"
+                src="/images/certificate-handover.webp"
                 alt={content.caption}
                 loading="lazy"
                 decoding="async"
-                width={2560}
-                height={1707}
+                width={1200}
+                height={800}
                 style={{ imageRendering: '-webkit-optimize-contrast' }}
                 className="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-300 transform-gpu"
               />

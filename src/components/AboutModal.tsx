@@ -263,8 +263,10 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                         <CometCard rotateDepth={15}>
                           <div className="relative rounded-xl overflow-hidden border-2 border-[#DDE2EF] bg-white shadow-md hover:shadow-xl hover:border-[#12715A] transition-all duration-300">
                             <img
-                              src="/certificate.jpg"
+                              src="/certificate.webp"
                               alt={t.licenseCertName}
+                              width={718}
+                              height={1024}
                               loading="lazy"
                               decoding="async"
                               className="w-full h-auto object-cover block"
@@ -389,8 +391,10 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                         <CometCard rotateDepth={15}>
                           <div className="relative rounded-xl overflow-hidden border-2 border-[#DDE2EF] bg-white shadow-md hover:shadow-xl hover:border-[#12715A] transition-all duration-300">
                             <img
-                              src={glpPage === 1 ? '/glp-certificate-p1.jpg' : '/glp-certificate-p2.jpg'}
+                              src={glpPage === 1 ? '/glp-certificate-p1.webp' : '/glp-certificate-p2.webp'}
                               alt={t.glpCertName}
+                              width={glpPage === 1 ? 890 : 911}
+                              height={1280}
                               loading="lazy"
                               decoding="async"
                               className="w-full h-auto object-cover block"
@@ -526,12 +530,9 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                           <p className="text-[11px] text-[#24356F] font-body font-medium mt-1 leading-tight line-clamp-2">
                             {member.title[currentLang]}
                           </p>
-                        </div>
-
-                        <div className="pt-2.5 mt-2 border-t border-[#DDE2EF] flex items-center justify-between text-[11px] font-mono text-[#5C6478]">
-                          <span className="truncate pr-1 text-[#12715A] font-medium">
-                            {member.room[currentLang]}
-                          </span>
+                          <p className="text-[11px] italic text-[#475569] font-body mt-2 leading-snug border-l-2 border-[#108A54]/60 pl-2 line-clamp-3">
+                            &ldquo;{member.quote[currentLang]}&rdquo;
+                          </p>
                         </div>
                       </div>
                     </div>

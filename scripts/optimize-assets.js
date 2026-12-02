@@ -1,80 +1,177 @@
 const fs = require('fs');
 const path = require('path');
-const sharp = require('../node_modules/sharp');
+const sharp = require('sharp');
 
-const root = path.join(__dirname, '..');
-const pub = path.join(root, 'public');
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
-async function run() {
-  console.log('--- STARTING HIGH-FIDELITY ASSET OPTIMIZATION ---');
+async function toCrispWebpBuffer(inputSource, options = {}) {
+  const {
+    width,
+    height,
+    fit = 'inside',
+    withoutEnlargement = true,
+    sharpen = { sigma: 0.6, m1: 0.9, m2: 1.6 },
+    quality = 86,
+    alphaQuality = 95,
+    smartSubsample = true,
+  } = options;
 
-  // 1. ISO 17025 Badge: 222x99 -> 666x297 (3x Retina HD)
-  const isoSrc = path.join(pub, 'images/badges/iso-17025-certified-badge.png');
-  const isoWebp = path.join(pub, 'images/badges/iso-17025-certified-badge.webp');
-  if (fs.existsSync(isoSrc)) {
-    await sharp(isoSrc)
-      .resize(666, 297, { kernel: 'lanczos3' })
-      .sharpen({ sigma: 1, m1: 1.5, m2: 2 })
-      .webp({ quality: 95, effort: 6 })
-      .toFile(isoWebp);
-    console.log('✓ Created 3x HD iso-17025-certified-badge.webp (666x297)');
+  let pipeline = sharp(inputSource, { failOnError: false }).rotate();
+
+  if (width || height) {
+    pipeline = pipeline.resize({
+      width,
+      height,
+      fit,
+      kernel: sharp.kernel.lanczos3,
+      withoutEnlargement,
+    });
   }
 
-  // 2. GLP Badge: 400x400 -> 800x800 (2x Retina HD)
-  const glpSrc = path.join(pub, 'images/badges/glp-certified-badge.png');
-  const glpWebp = path.join(pub, 'images/badges/glp-certified-badge.webp');
-  if (fs.existsSync(glpSrc)) {
-    await sharp(glpSrc)
-      .resize(800, 800, { kernel: 'lanczos3', fit: 'inside' })
-      .sharpen({ sigma: 0.8, m1: 1.2, m2: 2 })
-      .webp({ quality: 92, effort: 6 })
-      .toFile(glpWebp);
-    console.log('✓ Created 2x HD glp-certified-badge.webp (800x800)');
+  if (sharpen) {
+    pipeline = pipeline.sharpen(sharpen);
   }
 
-  // 3. IFBIL Logo: from logo.jpg (621x791 -> 1000px height with pristine webp quality 95)
-  const logoJpg = path.join(pub, 'logo.jpg');
-  if (fs.existsSync(logoJpg)) {
-    const ifbilBuf = await sharp(logoJpg)
-      .resize(1000, null, { kernel: 'lanczos3' })
-      .sharpen({ sigma: 0.8, m1: 1.2, m2: 2 })
-      .webp({ quality: 95, effort: 6 })
-      .toBuffer();
-
-    fs.writeFileSync(path.join(pub, 'logo-ifbil.webp'), ifbilBuf);
-    fs.writeFileSync(path.join(pub, 'images/logo-ifbil.webp'), ifbilBuf);
-    fs.writeFileSync(path.join(pub, 'logo.webp'), ifbilBuf);
-    console.log('✓ Created HD logo-ifbil.webp & logo.webp (1000px height, ~96KB)');
-  }
-
-  // 4. SLIPC Logo: from slipc-logo.jpg (621x791 -> 1000px height with pristine webp quality 95)
-  const slipcJpg = path.join(pub, 'slipc-logo.jpg');
-  if (fs.existsSync(slipcJpg)) {
-    const slipcBuf = await sharp(slipcJpg)
-      .resize(1000, null, { kernel: 'lanczos3' })
-      .sharpen({ sigma: 0.8, m1: 1.2, m2: 2 })
-      .webp({ quality: 95, effort: 6 })
-      .toBuffer();
-
-    fs.writeFileSync(path.join(pub, 'logo-slipc.webp'), slipcBuf);
-    fs.writeFileSync(path.join(pub, 'images/logo-slipc.webp'), slipcBuf);
-    fs.writeFileSync(path.join(pub, 'slipc-logo.webp'), slipcBuf);
-    console.log('✓ Created HD logo-slipc.webp & slipc-logo.webp (1000px height, ~96KB)');
-  }
-
-  // 5. Handover Banner photo: from certificate-handover.png (1600px width with webp quality 90)
-  const handoverPng = path.join(pub, 'images/certificate-handover.png');
-  const handoverWebp = path.join(pub, 'images/certificate-handover.webp');
-  if (fs.existsSync(handoverPng)) {
-    await sharp(handoverPng)
-      .resize(1600, null, { kernel: 'lanczos3' })
-      .sharpen({ sigma: 0.5 })
-      .webp({ quality: 90, effort: 6 })
-      .toFile(handoverWebp);
-    console.log('✓ Created crisp certificate-handover.webp (1600px, ~78KB)');
-  }
-
-  console.log('--- ALL ASSETS ENHANCED SUCCESSFULLY ---');
+  return pipeline
+    .webp({
+      quality,
+      alphaQuality,
+      effort: 6,
+      smartSubsample,
+    })
+    .toBuffer();
 }
 
-run().catch(console.error);
+async function writeTarget(relPath, buffer) {
+  const fullPath = path.join(PUBLIC_DIR, relPath);
+  fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+  fs.writeFileSync(fullPath, buffer);
+  const meta = await sharp(buffer).metadata();
+  console.log(
+    `OK  ${relPath.padEnd(44)} ${meta.width}x${meta.height}  ${(buffer.length / 1024).toFixed(1)} KB`
+  );
+}
+
+async function main() {
+  console.log('Re-optimizing laboratory logos, badges, certificates, and patents to crisp fast WebP...\n');
+
+  // 1. Laboratory logos (max display size on page is 160x160px -> 480px = 3x Retina crispness)
+  const ifbilLogoBuf = await toCrispWebpBuffer(path.join(PUBLIC_DIR, 'logo.jpg'), {
+    width: 480,
+    withoutEnlargement: true,
+    sharpen: { sigma: 0.6, m1: 0.9, m2: 1.6 },
+    quality: 88,
+  });
+  await writeTarget('logo-ifbil.webp', ifbilLogoBuf);
+  await writeTarget('images/logo-ifbil.webp', ifbilLogoBuf);
+  await writeTarget('logo.webp', ifbilLogoBuf);
+
+  const slipcLogoBuf = await toCrispWebpBuffer(path.join(PUBLIC_DIR, 'slipc-logo.jpg'), {
+    width: 480,
+    withoutEnlargement: true,
+    sharpen: { sigma: 0.6, m1: 0.9, m2: 1.6 },
+    quality: 88,
+  });
+  await writeTarget('logo-slipc.webp', slipcLogoBuf);
+  await writeTarget('images/logo-slipc.webp', slipcLogoBuf);
+  await writeTarget('slipc-logo.webp', slipcLogoBuf);
+
+  const toshfarmiSource = fs.readFileSync(path.join(PUBLIC_DIR, 'logo-toshfarmi.webp'));
+  const toshfarmiLogoBuf = await toCrispWebpBuffer(toshfarmiSource, {
+    width: 480,
+    height: 480,
+    fit: 'contain',
+    withoutEnlargement: true,
+    sharpen: { sigma: 0.6, m1: 0.9, m2: 1.6 },
+    quality: 88,
+    alphaQuality: 96,
+  });
+  await writeTarget('logo-toshfarmi.webp', toshfarmiLogoBuf);
+  await writeTarget('images/logo-toshfarmi.webp', toshfarmiLogoBuf);
+
+  // 2. Certification badges (rendered ~80-112px tall -> 400-480px wide with transparency)
+  const isoBadgeBuf = await toCrispWebpBuffer(
+    path.join(PUBLIC_DIR, 'images/badges/iso-17025-certified-badge.png'),
+    {
+      width: 480,
+      withoutEnlargement: false,
+      sharpen: { sigma: 0.55, m1: 0.8, m2: 1.4 },
+      quality: 88,
+      alphaQuality: 96,
+    }
+  );
+  await writeTarget('images/badges/iso-17025-certified-badge.webp', isoBadgeBuf);
+
+  const glpBadgeBuf = await toCrispWebpBuffer(
+    path.join(PUBLIC_DIR, 'images/badges/glp-certified-badge.png'),
+    {
+      width: 400,
+      withoutEnlargement: false,
+      sharpen: { sigma: 0.55, m1: 0.8, m2: 1.4 },
+      quality: 88,
+      alphaQuality: 96,
+    }
+  );
+  await writeTarget('images/badges/glp-certified-badge.webp', glpBadgeBuf);
+
+  // 3. Certificates (preserve native crisp text resolution, apply mild sharpening, convert JPG -> fast WebP)
+  const licenseCertBuf = await toCrispWebpBuffer(path.join(PUBLIC_DIR, 'certificate.jpg'), {
+    sharpen: { sigma: 0.65, m1: 1.0, m2: 1.8 },
+    quality: 86,
+  });
+  await writeTarget('certificate.webp', licenseCertBuf);
+
+  const glpP1Buf = await toCrispWebpBuffer(path.join(PUBLIC_DIR, 'glp-certificate-p1.jpg'), {
+    sharpen: { sigma: 0.65, m1: 1.0, m2: 1.8 },
+    quality: 86,
+  });
+  await writeTarget('glp-certificate-p1.webp', glpP1Buf);
+
+  const glpP2Buf = await toCrispWebpBuffer(path.join(PUBLIC_DIR, 'glp-certificate-p2.jpg'), {
+    sharpen: { sigma: 0.65, m1: 1.0, m2: 1.8 },
+    quality: 86,
+  });
+  await writeTarget('glp-certificate-p2.webp', glpP2Buf);
+
+  // 4. Handover ceremony photo (buffer existing 4k source -> fast 1200w default + crisp 1920w srcset)
+  const handoverSource = fs.readFileSync(
+    path.join(PUBLIC_DIR, 'images/certificate-handover-4k.webp')
+  );
+  const handoverStdBuf = await toCrispWebpBuffer(handoverSource, {
+    width: 1200,
+    withoutEnlargement: true,
+    sharpen: { sigma: 0.6, m1: 0.9, m2: 1.5 },
+    quality: 84,
+  });
+  await writeTarget('images/certificate-handover.webp', handoverStdBuf);
+
+  const handoverHiBuf = await toCrispWebpBuffer(handoverSource, {
+    width: 1920,
+    withoutEnlargement: true,
+    sharpen: { sigma: 0.55, m1: 0.85, m2: 1.4 },
+    quality: 82,
+  });
+  await writeTarget('images/certificate-handover-4k.webp', handoverHiBuf);
+
+  // 5. Patents (buffer each WebP -> sharpen text/seals -> compact fast WebP)
+  const patentFiles = [
+    'images/patents/patent-fap-2647.webp',
+    'images/patents/patent-iap-7952.webp',
+    'images/patents/patent-iap-8557.webp',
+  ];
+  for (const rel of patentFiles) {
+    const srcBuf = fs.readFileSync(path.join(PUBLIC_DIR, rel));
+    const outBuf = await toCrispWebpBuffer(srcBuf, {
+      sharpen: { sigma: 0.6, m1: 1.0, m2: 1.7 },
+      quality: 83,
+    });
+    await writeTarget(rel, outBuf);
+  }
+
+  console.log('\nDone!');
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

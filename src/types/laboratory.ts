@@ -206,6 +206,7 @@ export interface StaffMember {
   title: Record<Language, string>;
   room: Record<Language, string>;
   roomCode: string;
+  quote: Record<Language, string>;
   orcid?: string;
   telegram?: string;
   color: string;

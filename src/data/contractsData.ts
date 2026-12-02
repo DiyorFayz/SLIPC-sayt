@@ -12,6 +12,11 @@ export interface LabContract {
   client: string;
   phone: string;
   status: ContractStatus;
+  productArrived?: boolean;
+  productArrivedDate?: string;
+  productId?: string;
+  analyticListNumbers?: string;
+  analyticListDate?: string;
 }
 
 export const INITIAL_LAB_CONTRACTS: LabContract[] = [

@@ -39,6 +39,27 @@ export function isAvezSharipov(
   return nameMatches || emailMatches;
 }
 
+/**
+ * Checks whether the signed-in user belongs to Mamadaliyeva K.R. (Komila).
+ */
+export function isKomilaMamadaliyeva(
+  fullName?: string | null,
+  email?: string | null
+): boolean {
+  const name = (fullName || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const mail = (email || '').toLowerCase().trim();
+
+  const nameMatches =
+    name.includes('komila') ||
+    name.includes('mamadaliyeva') ||
+    /(?<![a-z])mamadaliyeva\s+k\.?\s*r\.?(?![a-z])/i.test(name);
+
+  const emailMatches =
+    mail.includes('komila') || mail.includes('mamadaliyeva');
+
+  return nameMatches || emailMatches;
+}
+
 export interface ContractRecord {
   id: string;
   contract_number: string;

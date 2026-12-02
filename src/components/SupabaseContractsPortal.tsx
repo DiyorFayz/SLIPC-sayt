@@ -18,6 +18,7 @@ import {
   fetchUserProfile,
   fetchWorkerProfiles,
   isAvezSharipov,
+  isKomilaMamadaliyeva,
   normalizeContractRow,
   updateContractRecord,
   updateContractStatusOnly,
@@ -416,10 +417,9 @@ export const SupabaseContractsPortal: React.FC = () => {
     setSavingForm(true);
 
     try {
-      const canEditStatus = isAvezSharipov(
-        profile.full_name,
-        session?.user?.email
-      );
+      const canEditStatus =
+        isAvezSharipov(profile.full_name, session?.user?.email) ||
+        isKomilaMamadaliyeva(profile.full_name, session?.user?.email);
       if (editingContract) {
         const updated = await updateContractRecord(
           editingContract.id,
@@ -471,9 +471,12 @@ export const SupabaseContractsPortal: React.FC = () => {
     nextStatus: ContractStatus
   ) {
     if (!profile) return;
-    if (!isAvezSharipov(profile.full_name, session?.user?.email)) {
+    if (
+      !isAvezSharipov(profile.full_name, session?.user?.email) &&
+      !isKomilaMamadaliyeva(profile.full_name, session?.user?.email)
+    ) {
       setDataError(
-        "Shartnoma holatini faqat Avez Sharipov o'zgartira oladi."
+        "Shartnoma holatini faqat Avez Sharipov va Mamadaliyeva K.R. o'zgartira oladi."
       );
       return;
     }
@@ -671,10 +674,9 @@ export const SupabaseContractsPortal: React.FC = () => {
   }
 
   const isAdmin = profile.role === 'admin';
-  const canChangeStatus = isAvezSharipov(
-    profile.full_name,
-    session.user.email
-  );
+  const canChangeStatus =
+    isAvezSharipov(profile.full_name, session.user.email) ||
+    isKomilaMamadaliyeva(profile.full_name, session.user.email);
 
   // 3. Authenticated Workspace
   return (

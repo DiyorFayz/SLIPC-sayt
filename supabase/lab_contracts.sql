@@ -14,9 +14,21 @@ create table if not exists public.lab_contracts (
   client text not null default '',
   phone text not null default '',
   status text not null default 'jarayonda',
+  product_arrived boolean not null default false,
+  product_arrived_date text not null default '',
+  product_id text not null default '',
+  analytic_list_numbers text not null default '',
+  analytic_list_date text not null default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.lab_contracts
+  add column if not exists product_arrived boolean not null default false,
+  add column if not exists product_arrived_date text not null default '',
+  add column if not exists product_id text not null default '',
+  add column if not exists analytic_list_numbers text not null default '',
+  add column if not exists analytic_list_date text not null default '';
 
 grant usage on schema public to anon, authenticated;
 grant select on table public.lab_contracts to anon;

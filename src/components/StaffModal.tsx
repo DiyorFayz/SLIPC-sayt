@@ -84,9 +84,8 @@ export const StaffModal: React.FC<StaffModalProps> = ({
       const q = searchQuery.toLowerCase().trim();
       const nameMatch = member.name.toLowerCase().includes(q);
       const titleMatch = member.title[currentLang].toLowerCase().includes(q);
-      const roomMatch = member.room[currentLang].toLowerCase().includes(q);
 
-      return nameMatch || titleMatch || roomMatch;
+      return nameMatch || titleMatch;
     });
   }, [selectedCategory, searchQuery, currentLang]);
 
@@ -250,20 +249,14 @@ export const StaffModal: React.FC<StaffModalProps> = ({
                       {/* 2. Information Container */}
                       <div className="w-full sm:w-[62%] p-5 flex flex-col justify-between">
                         <div>
-                          <div className="flex flex-wrap items-center gap-2 mb-2">
-                            <span className="text-[11px] font-mono font-semibold text-[#12715A] bg-[#E3F1EC] px-2.5 py-0.5 rounded-full">
-                              {member.room[currentLang]}
-                            </span>
-                            <span className="text-[10px] font-mono font-semibold text-[#5C6478] bg-[#E6EAF5]/70 px-2 py-0.5 rounded-md">
-                              {member.roomCode}
-                            </span>
-                          </div>
-
                           <h3 className="text-base sm:text-lg font-display font-bold text-[#1B1F2A] leading-snug">
                             {member.name}
                           </h3>
                           <p className="text-xs text-[#24356F] font-body font-semibold mt-1">
                             {member.title[currentLang]}
+                          </p>
+                          <p className="text-[11px] sm:text-xs italic text-[#475569] font-body mt-2.5 leading-relaxed border-l-2 border-[#108A54]/60 pl-2.5">
+                            &ldquo;{member.quote[currentLang]}&rdquo;
                           </p>
                         </div>
 

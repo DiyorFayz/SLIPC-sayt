@@ -91,45 +91,18 @@ export const CABINET_STAFF_OPTIONS: StaffPerformerOption[] = [
     displayName: 'Zoitova Z.T.',
     roleLabel: 'Kichik ilmiy xodim',
   },
+  {
+    id: 'mamadaliyeva',
+    contractName: 'Mamadaliyeva K.R.',
+    displayName: 'Mamadaliyeva K.R.',
+    roleLabel: 'Laborant',
+  },
 ];
 
 export const CONTRACT_STATUS_LABELS: Record<ContractStatus, string> = {
   hali_boshlanmagan: 'Hali boshlanmagan',
   jarayonda: 'Jarayonda',
   tugallangan: 'Tugallangan',
-};
-
-export const CONTRACT_STATUS_STYLES: Record<
-  ContractStatus,
-  {
-    card: string;
-    headerBorder: string;
-    innerBox: string;
-    select: string;
-    tag: string;
-  }
-> = {
-  hali_boshlanmagan: {
-    card: 'bg-amber-50/90 border-amber-300 hover:border-amber-400 shadow-xs',
-    headerBorder: 'border-amber-200/80',
-    innerBox: 'bg-amber-100/40 border-amber-200',
-    select: 'bg-amber-100 text-amber-900 border-amber-300 focus:ring-amber-200',
-    tag: 'bg-amber-200/80 text-amber-900 border-amber-300',
-  },
-  jarayonda: {
-    card: 'bg-sky-50/90 border-sky-300 hover:border-sky-400 shadow-xs',
-    headerBorder: 'border-sky-200/80',
-    innerBox: 'bg-sky-100/40 border-sky-200',
-    select: 'bg-sky-100 text-sky-900 border-sky-300 focus:ring-sky-200',
-    tag: 'bg-sky-200/80 text-sky-900 border-sky-300',
-  },
-  tugallangan: {
-    card: 'bg-emerald-50/90 border-emerald-300 hover:border-emerald-400 shadow-xs',
-    headerBorder: 'border-emerald-200/80',
-    innerBox: 'bg-emerald-100/40 border-emerald-200',
-    select: 'bg-emerald-100 text-emerald-900 border-emerald-300 focus:ring-emerald-200',
-    tag: 'bg-emerald-200/80 text-emerald-900 border-emerald-300',
-  },
 };
 
 function normalizePerformerText(value: string): string {
@@ -192,6 +165,11 @@ const STAFF_PERFORMER_MATCHERS: Record<string, RegExp[]> = {
   zoitova: [
     /(?<![a-z])zoi[td]ova(?:\s+z(?:\.?\s*t)?)?(?:\.|(?![a-z]))/i,
     /(?<![a-z])z\.?\s*t\.?\s*zoi[td]ova(?![a-z])/i,
+  ],
+  mamadaliyeva: [
+    /(?<![a-z])mamadaliyeva(?:\s+k(?:\.?\s*r)?)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])k\.?\s*r\.?\s*mamadaliyeva(?![a-z])/i,
+    /(?<![a-z])komila(?![a-z])/i,
   ],
 };
 
@@ -296,6 +274,24 @@ function normalizeLabStatus(raw: unknown): ContractStatus {
   return 'jarayonda';
 }
 
+export interface ContractTrackingPatch {
+  productArrived: boolean;
+  productArrivedDate: string;
+  productId: string;
+  analyticListNumbers: string;
+  analyticListDate: string;
+}
+
+function isMissingColumnError(message?: string | null): boolean {
+  const lower = (message || '').toLowerCase();
+  return (
+    lower.includes('column') &&
+    (lower.includes('schema cache') ||
+      lower.includes('does not exist') ||
+      lower.includes('could not find'))
+  );
+}
+
 export function mapDbRowToLabContract(
   row: Record<string, unknown>
 ): LabContract {
@@ -311,6 +307,17 @@ export function mapDbRowToLabContract(
     client: String(row.client ?? ''),
     phone: String(row.phone ?? ''),
     status: normalizeLabStatus(row.status),
+    productArrived: Boolean(row.product_arrived ?? row.productArrived ?? false),
+    productArrivedDate: String(
+      row.product_arrived_date ?? row.productArrivedDate ?? ''
+    ),
+    productId: String(row.product_id ?? row.productId ?? ''),
+    analyticListNumbers: String(
+      row.analytic_list_numbers ?? row.analyticListNumbers ?? ''
+    ),
+    analyticListDate: String(
+      row.analytic_list_date ?? row.analyticListDate ?? ''
+    ),
   };
 }
 
@@ -329,6 +336,11 @@ export function mapLabContractToDbRow(
     client: contract.client,
     phone: contract.phone,
     status: contract.status,
+    product_arrived: Boolean(contract.productArrived),
+    product_arrived_date: contract.productArrivedDate ?? '',
+    product_id: contract.productId ?? '',
+    analytic_list_numbers: contract.analyticListNumbers ?? '',
+    analytic_list_date: contract.analyticListDate ?? '',
     updated_at: new Date().toISOString(),
   };
 }
@@ -374,6 +386,11 @@ export async function createLabContractInSupabase(
     .single();
 
   if (error || !data) {
+    if (isMissingColumnError(error?.message)) {
+      throw new Error(
+        "Supabase 'lab_contracts' jadvalida mahsulot va analitik list ustunlari yo'q. Supabase SQL Editor'da yangilangan supabase/lab_contracts.sql faylini 1 marta ishga tushiring."
+      );
+    }
     throw new Error(
       error?.message || "Shartnomani Supabase bazasiga saqlab bo'lmadi."
     );
@@ -393,8 +410,45 @@ export async function updateLabContractInSupabase(
     .single();
 
   if (error || !data) {
+    if (isMissingColumnError(error?.message)) {
+      throw new Error(
+        "Supabase 'lab_contracts' jadvalida mahsulot va analitik list ustunlari yo'q. Supabase SQL Editor'da yangilangan supabase/lab_contracts.sql faylini 1 marta ishga tushiring."
+      );
+    }
     throw new Error(
       error?.message || "Shartnomani Supabase bazasida yangilab bo'lmadi."
+    );
+  }
+
+  return mapDbRowToLabContract(data as Record<string, unknown>);
+}
+
+export async function updateLabContractTrackingInSupabase(
+  id: string,
+  patch: ContractTrackingPatch
+): Promise<LabContract> {
+  const { data, error } = await supabase
+    .from(LAB_CONTRACTS_TABLE)
+    .update({
+      product_arrived: patch.productArrived,
+      product_arrived_date: patch.productArrived ? patch.productArrivedDate : '',
+      product_id: patch.productId,
+      analytic_list_numbers: patch.analyticListNumbers,
+      analytic_list_date: patch.analyticListDate,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+    .select('*')
+    .single();
+
+  if (error || !data) {
+    if (isMissingColumnError(error?.message)) {
+      throw new Error(
+        "Supabase 'lab_contracts' jadvalida yangi ustunlar hali yaratilmagan. Supabase SQL Editor'da yangilangan supabase/lab_contracts.sql faylini 1 marta ishga tushiring."
+      );
+    }
+    throw new Error(
+      error?.message || "Ma'lumotlarni Supabase bazasida yangilab bo'lmadi."
     );
   }
 

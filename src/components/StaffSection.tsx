@@ -33,13 +33,11 @@ export const StaffSection: React.FC<StaffSectionProps> = ({ currentLang }) => {
           {STAFF_MEMBERS.map((member, idx) => (
             <div key={idx} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
               <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[11px] font-mono font-semibold text-[#12715A] bg-[#E3F1EC] px-2.5 py-0.5 rounded-full">
-                    {member.room[currentLang]}
-                  </span>
-                </div>
                 <h3 className="text-base font-semibold text-slate-900">{member.name}</h3>
                 <p className="text-sm text-[#24356F] font-medium mt-0.5">{member.title[currentLang]}</p>
+                <p className="text-xs italic text-slate-600 mt-3 leading-relaxed border-l-2 border-[#108A54]/60 pl-2.5">
+                  &ldquo;{member.quote[currentLang]}&rdquo;
+                </p>
               </div>
 
               {(member.orcid || member.hasCabinet) && (

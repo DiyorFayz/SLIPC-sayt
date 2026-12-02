@@ -5,14 +5,18 @@ import { ContractStatus, LabContract } from '@/data/contractsData';
 import {
   CABINET_STAFF_OPTIONS,
   CONTRACT_STATUS_LABELS,
-  CONTRACT_STATUS_STYLES,
+  ContractTrackingPatch,
   matchesStaffPerformer,
   toggleStaffInPerformers,
 } from '@/lib/staffContracts';
 import {
   ArrowUpDown,
+  Calendar,
   Check,
+  ClipboardList,
   Clock,
+  Hash,
+  Package,
   Pencil,
   Phone,
   Plus,
@@ -29,11 +33,257 @@ interface ContractsBoardProps {
   onSaveEdit?: (updated: LabContract) => void | Promise<void>;
   onCreateContract?: (created: LabContract) => void | Promise<void>;
   onDeleteContract?: (id: string) => void | Promise<void>;
+  onUpdateTracking?: (
+    id: string,
+    patch: ContractTrackingPatch
+  ) => void | Promise<void>;
   nextTr?: number;
   defaultPerformers?: string;
   canChangeStatus?: boolean;
   emptyMessage?: string;
 }
+
+type TrackingFieldKey =
+  | 'arrival'
+  | 'productId'
+  | 'analyticNumbers'
+  | 'analyticDate';
+
+function formatDisplayDate(raw?: string): string {
+  const val = (raw || '').trim();
+  if (!val) return '';
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(val);
+  if (isoMatch) {
+    return `${isoMatch[3]}.${isoMatch[2]}.${isoMatch[1]}`;
+  }
+  return val;
+}
+
+function toDateInputValue(raw?: string): string {
+  const val = (raw || '').trim();
+  if (!val) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+  const dotMatch = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(val);
+  if (dotMatch) {
+    return `${dotMatch[3]}-${dotMatch[2]}-${dotMatch[1]}`;
+  }
+  return '';
+}
+
+function parseAnalyticNumbers(raw?: string): string[] {
+  if (!raw) return [];
+  return raw
+    .split(/[,;\n]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function serializeAnalyticNumbers(items: string[], extraDraft?: string): string {
+  const combined = [...items];
+  if (extraDraft && extraDraft.trim()) {
+    for (const part of parseAnalyticNumbers(extraDraft)) {
+      if (!combined.includes(part)) combined.push(part);
+    }
+  }
+  return combined.join(', ');
+}
+
+interface ContractTrackingFieldsEditorProps {
+  value: ContractTrackingPatch;
+  onChange: (next: ContractTrackingPatch) => void;
+  analyticDraft: string;
+  onAnalyticDraftChange: (value: string) => void;
+  onAddAnalyticTag: () => void;
+  onRemoveAnalyticTag: (tag: string) => void;
+  highlightedField?: TrackingFieldKey;
+}
+
+const ContractTrackingFieldsEditor: React.FC<
+  ContractTrackingFieldsEditorProps
+> = ({
+  value,
+  onChange,
+  analyticDraft,
+  onAnalyticDraftChange,
+  onAddAnalyticTag,
+  onRemoveAnalyticTag,
+  highlightedField,
+}) => {
+  const tags = parseAnalyticNumbers(value.analyticListNumbers);
+  const highlightRing = (field: TrackingFieldKey) =>
+    highlightedField === field
+      ? 'border-[#108A54] bg-[#EBF7F1]/50 ring-2 ring-[#108A54]/20'
+      : 'border-slate-200 bg-white';
+
+  return (
+    <div className="space-y-3">
+      {/* 1. Mahsulot kelganligi holati va sanasi */}
+      <div className={`p-3 rounded-xl border transition-all ${highlightRing('arrival')}`}>
+        <label className="text-xs font-semibold text-[#0F2942] flex items-center gap-1.5 mb-2">
+          <Package className="w-3.5 h-3.5 text-[#108A54]" />
+          <span>1. Mahsulot kelganligi holati</span>
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              onChange({
+                ...value,
+                productArrived: false,
+                productArrivedDate: '',
+              })
+            }
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              !value.productArrived
+                ? 'bg-amber-100 text-amber-900 border-amber-400 shadow-xs'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+            }`}
+          >
+            ⏳ Kelmagan
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              onChange({
+                ...value,
+                productArrived: true,
+              })
+            }
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              value.productArrived
+                ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+            }`}
+          >
+            ✅ Kelgan
+          </button>
+
+          {value.productArrived && (
+            <div className="flex items-center gap-2 ml-auto">
+              <span className="text-[11px] font-medium text-slate-600">
+                Kelgan sanasi:
+              </span>
+              <input
+                type="date"
+                value={toDateInputValue(value.productArrivedDate)}
+                onChange={(e) =>
+                  onChange({
+                    ...value,
+                    productArrivedDate: e.target.value,
+                  })
+                }
+                className="px-2.5 py-1 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#108A54]/20 focus:border-[#108A54]"
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 2. Mahsulot ID raqami */}
+      <div className={`p-3 rounded-xl border transition-all ${highlightRing('productId')}`}>
+        <label className="text-xs font-semibold text-[#0F2942] flex items-center gap-1.5 mb-1.5">
+          <Hash className="w-3.5 h-3.5 text-[#108A54]" />
+          <span>2. Mahsulot ID raqami</span>
+        </label>
+        <input
+          type="text"
+          value={value.productId}
+          onChange={(e) =>
+            onChange({
+              ...value,
+              productId: e.target.value,
+            })
+          }
+          placeholder="Masalan: PRD-2026-014"
+          className="w-full px-3 py-2 text-xs sm:text-sm font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#108A54]/20 focus:border-[#108A54] focus:outline-none"
+        />
+      </div>
+
+      {/* 3. Analitik list raqamlari (bir nechta bo'lishi mumkin) */}
+      <div className={`p-3 rounded-xl border transition-all ${highlightRing('analyticNumbers')}`}>
+        <label className="text-xs font-semibold text-[#0F2942] flex items-center gap-1.5 mb-1.5">
+          <ClipboardList className="w-3.5 h-3.5 text-[#108A54]" />
+          <span>3. Analitik list raqami (bir nechta qo&apos;shish mumkin)</span>
+        </label>
+
+        {tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-2">
+            {tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0F2942] text-white text-xs font-mono font-semibold"
+              >
+                <span>{tag}</span>
+                <button
+                  type="button"
+                  onClick={() => onRemoveAnalyticTag(tag)}
+                  className="text-white/75 hover:text-white cursor-pointer"
+                  title="Olib tashlash"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={analyticDraft}
+            onChange={(e) => onAnalyticDraftChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                onAddAnalyticTag();
+              }
+            }}
+            placeholder="Raqam yozing (masalan: AL-101, AL-102)"
+            className="flex-1 px-3 py-2 text-xs sm:text-sm font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#108A54]/20 focus:border-[#108A54] focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={onAddAnalyticTag}
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#0F2942] hover:bg-[#108A54] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Qo&apos;shish</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 4. Analitik list olingan sanasi */}
+      <div className={`p-3 rounded-xl border transition-all ${highlightRing('analyticDate')}`}>
+        <label className="text-xs font-semibold text-[#0F2942] flex items-center gap-1.5 mb-1.5">
+          <Calendar className="w-3.5 h-3.5 text-[#108A54]" />
+          <span>4. Analitik list olingan sanasi</span>
+        </label>
+        <div className="flex items-center gap-2">
+          <input
+            type="date"
+            value={toDateInputValue(value.analyticListDate)}
+            onChange={(e) =>
+              onChange({
+                ...value,
+                analyticListDate: e.target.value,
+              })
+            }
+            className="flex-1 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#108A54]/20 focus:border-[#108A54] focus:outline-none"
+          />
+          {value.analyticListDate && (
+            <button
+              type="button"
+              onClick={() => onChange({ ...value, analyticListDate: '' })}
+              className="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
+            >
+              Tozalash
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 function formatContractAmount(amount: string): {
   formatted: string;
@@ -56,6 +306,39 @@ function formatContractAmount(amount: string): {
   return { formatted: trimmed, rawAmount: numOnly };
 }
 
+const GLASS_CONTRACT_STATUS_STYLES: Record<
+  ContractStatus,
+  {
+    card: string;
+    headerBorder: string;
+    innerBox: string;
+    select: string;
+    tag: string;
+  }
+> = {
+  hali_boshlanmagan: {
+    card: 'bg-yellow-200/90 backdrop-blur-md border-yellow-400 hover:border-yellow-500 shadow-sm',
+    headerBorder: 'border-yellow-400/70',
+    innerBox: 'bg-yellow-300/45 backdrop-blur-sm border-yellow-400/80',
+    select: 'bg-yellow-300 text-yellow-950 border-yellow-500 focus:ring-yellow-400',
+    tag: 'bg-yellow-300 text-yellow-950 border-yellow-500/80',
+  },
+  jarayonda: {
+    card: 'bg-blue-200/90 backdrop-blur-md border-blue-400 hover:border-blue-500 shadow-sm',
+    headerBorder: 'border-blue-400/70',
+    innerBox: 'bg-blue-300/45 backdrop-blur-sm border-blue-400/80',
+    select: 'bg-blue-300 text-blue-950 border-blue-500 focus:ring-blue-400',
+    tag: 'bg-blue-300 text-blue-950 border-blue-500/80',
+  },
+  tugallangan: {
+    card: 'bg-green-200/90 backdrop-blur-md border-green-400 hover:border-green-500 shadow-sm',
+    headerBorder: 'border-green-400/70',
+    innerBox: 'bg-green-300/45 backdrop-blur-sm border-green-400/80',
+    select: 'bg-green-300 text-green-950 border-green-500 focus:ring-green-400',
+    tag: 'bg-green-300 text-green-950 border-green-500/80',
+  },
+};
+
 /**
  * Shared contracts listing, filtering, sorting, status toggling, creation,
  * and editing UI used by individual employee cabinet pages.
@@ -66,6 +349,7 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
   onSaveEdit,
   onCreateContract,
   onDeleteContract,
+  onUpdateTracking,
   nextTr,
   defaultPerformers = 'Sharipov A.T.',
   canChangeStatus = false,
@@ -84,6 +368,17 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
   const [deletingContract, setDeletingContract] =
     useState<LabContract | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
+
+  const [trackingContract, setTrackingContract] =
+    useState<LabContract | null>(null);
+  const [trackingField, setTrackingField] =
+    useState<TrackingFieldKey>('arrival');
+  const [trackingForm, setTrackingForm] =
+    useState<ContractTrackingPatch | null>(null);
+  const [analyticDraft, setAnalyticDraft] = useState('');
+  const [modalAnalyticDraft, setModalAnalyticDraft] = useState('');
+  const [trackingError, setTrackingError] = useState<string | null>(null);
+  const [savingTracking, setSavingTracking] = useState(false);
 
   const showNotice = (msg: string, ms = 2500) => {
     setActionNotice(msg);
@@ -108,6 +403,7 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
         1;
     setEditingContract(null);
     setFormError(null);
+    setModalAnalyticDraft('');
     setFormData({
       id: `contract-${Date.now()}`,
       tr: computedTr,
@@ -120,6 +416,11 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
       client: '',
       phone: '',
       status: 'jarayonda',
+      productArrived: false,
+      productArrivedDate: '',
+      productId: '',
+      analyticListNumbers: '',
+      analyticListDate: '',
     });
     setModalMode('create');
   };
@@ -128,7 +429,15 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
     if (!onSaveEdit) return;
     setEditingContract(contract);
     setFormError(null);
-    setFormData({ ...contract });
+    setModalAnalyticDraft('');
+    setFormData({
+      ...contract,
+      productArrived: Boolean(contract.productArrived),
+      productArrivedDate: contract.productArrivedDate ?? '',
+      productId: contract.productId ?? '',
+      analyticListNumbers: contract.analyticListNumbers ?? '',
+      analyticListDate: contract.analyticListDate ?? '',
+    });
     setModalMode('edit');
   };
 
@@ -136,7 +445,105 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
     setModalMode(null);
     setEditingContract(null);
     setFormData(null);
+    setModalAnalyticDraft('');
     setFormError(null);
+  };
+
+  const handleOpenTracking = (
+    contract: LabContract,
+    field: TrackingFieldKey
+  ) => {
+    if (!onUpdateTracking) return;
+    setTrackingContract(contract);
+    setTrackingField(field);
+    setAnalyticDraft('');
+    setTrackingError(null);
+    setTrackingForm({
+      productArrived: Boolean(contract.productArrived),
+      productArrivedDate: toDateInputValue(contract.productArrivedDate),
+      productId: contract.productId ?? '',
+      analyticListNumbers: contract.analyticListNumbers ?? '',
+      analyticListDate: toDateInputValue(contract.analyticListDate),
+    });
+  };
+
+  const handleCloseTracking = () => {
+    setTrackingContract(null);
+    setTrackingForm(null);
+    setAnalyticDraft('');
+    setTrackingError(null);
+  };
+
+  const handleAddAnalyticTagToTracking = () => {
+    if (!trackingForm || !analyticDraft.trim()) return;
+    const updated = serializeAnalyticNumbers(
+      parseAnalyticNumbers(trackingForm.analyticListNumbers),
+      analyticDraft
+    );
+    setTrackingForm({ ...trackingForm, analyticListNumbers: updated });
+    setAnalyticDraft('');
+  };
+
+  const handleRemoveAnalyticTagFromTracking = (tag: string) => {
+    if (!trackingForm) return;
+    const filtered = parseAnalyticNumbers(trackingForm.analyticListNumbers).filter(
+      (item) => item !== tag
+    );
+    setTrackingForm({
+      ...trackingForm,
+      analyticListNumbers: filtered.join(', '),
+    });
+  };
+
+  const handleAddAnalyticTagToModal = () => {
+    if (!formData || !modalAnalyticDraft.trim()) return;
+    const updated = serializeAnalyticNumbers(
+      parseAnalyticNumbers(formData.analyticListNumbers),
+      modalAnalyticDraft
+    );
+    setFormData({ ...formData, analyticListNumbers: updated });
+    setModalAnalyticDraft('');
+  };
+
+  const handleRemoveAnalyticTagFromModal = (tag: string) => {
+    if (!formData) return;
+    const filtered = parseAnalyticNumbers(formData.analyticListNumbers).filter(
+      (item) => item !== tag
+    );
+    setFormData({
+      ...formData,
+      analyticListNumbers: filtered.join(', '),
+    });
+  };
+
+  const handleSubmitTracking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!trackingContract || !trackingForm || !onUpdateTracking) return;
+    setTrackingError(null);
+    setSavingTracking(true);
+
+    try {
+      const normalizedNumbers = serializeAnalyticNumbers(
+        parseAnalyticNumbers(trackingForm.analyticListNumbers),
+        analyticDraft
+      );
+      const patch: ContractTrackingPatch = {
+        productArrived: trackingForm.productArrived,
+        productArrivedDate: trackingForm.productArrived
+          ? trackingForm.productArrivedDate.trim()
+          : '',
+        productId: trackingForm.productId.trim(),
+        analyticListNumbers: normalizedNumbers,
+        analyticListDate: trackingForm.analyticListDate.trim(),
+      };
+      await onUpdateTracking(trackingContract.id, patch);
+      handleCloseTracking();
+      showNotice("Shartnoma ko'rsatkichlari saqlandi!", 2800);
+    } catch (err: any) {
+      setTrackingError(err?.message || "Saqlashda xatolik yuz berdi.");
+    } finally {
+      setSavingTracking(false);
+    }
   };
 
   const handleTogglePerformer = (staffId: string) => {
@@ -154,6 +561,10 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
     setSavingBusy(true);
 
     try {
+      const normalizedNumbers = serializeAnalyticNumbers(
+        parseAnalyticNumbers(formData.analyticListNumbers),
+        modalAnalyticDraft
+      );
       if (modalMode === 'create' && onCreateContract) {
         const { formatted, rawAmount } = formatContractAmount(formData.amount);
         const created: LabContract = {
@@ -161,6 +572,13 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
           amount: formatted,
           rawAmount: rawAmount || formData.rawAmount,
           status: canChangeStatus ? formData.status : 'jarayonda',
+          productArrived: Boolean(formData.productArrived),
+          productArrivedDate: formData.productArrived
+            ? (formData.productArrivedDate || '').trim()
+            : '',
+          productId: (formData.productId || '').trim(),
+          analyticListNumbers: normalizedNumbers,
+          analyticListDate: (formData.analyticListDate || '').trim(),
         };
         await onCreateContract(created);
         handleCloseModal();
@@ -175,6 +593,13 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
           amount: formatted,
           rawAmount: rawAmount || formData.rawAmount,
           status: canChangeStatus ? formData.status : editingContract.status,
+          productArrived: Boolean(formData.productArrived),
+          productArrivedDate: formData.productArrived
+            ? (formData.productArrivedDate || '').trim()
+            : '',
+          productId: (formData.productId || '').trim(),
+          analyticListNumbers: normalizedNumbers,
+          analyticListDate: (formData.analyticListDate || '').trim(),
         };
         await onSaveEdit(updated);
         handleCloseModal();
@@ -255,11 +680,11 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
             onClick={() => setStatusFilter('jarayonda')}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
               statusFilter === 'jarayonda'
-                ? 'bg-sky-600 text-white shadow-xs'
-                : 'bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100'
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
             <span>Jarayonda ({stats.inProgress})</span>
           </button>
 
@@ -267,11 +692,11 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
             onClick={() => setStatusFilter('hali_boshlanmagan')}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
               statusFilter === 'hali_boshlanmagan'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'
+                ? 'bg-yellow-400 text-yellow-950 shadow-sm'
+                : 'bg-yellow-50 text-yellow-800 border border-yellow-300 hover:bg-yellow-100'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-amber-400" />
+            <span className="w-2 h-2 rounded-full bg-yellow-500" />
             <span>Hali boshlanmagan ({stats.pending})</span>
           </button>
 
@@ -279,11 +704,11 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
             onClick={() => setStatusFilter('tugallangan')}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
               statusFilter === 'tugallangan'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                ? 'bg-green-600 text-white shadow-sm'
+                : 'bg-green-50 text-green-700 border border-green-200 hover:bg-green-100'
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span className="w-2 h-2 rounded-full bg-green-500" />
             <span>Tugallangan ({stats.completed})</span>
           </button>
         </div>
@@ -341,7 +766,7 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
       ) : (
         <div className="space-y-3">
           {filteredContracts.map((contract) => {
-            const statusStyles = CONTRACT_STATUS_STYLES[contract.status];
+            const statusStyles = GLASS_CONTRACT_STATUS_STYLES[contract.status];
 
             return (
               <div
@@ -360,14 +785,14 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                     <span className="font-mono text-xs sm:text-sm font-bold text-[#0F2942]">
                       {contract.number}
                     </span>
-                    <span className="text-xs text-slate-500 font-mono flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="text-xs text-slate-700 font-mono flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-slate-600" />
                       {contract.period}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2 self-end sm:self-auto">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-700">
                       Holati:
                     </span>
                     {canChangeStatus ? (
@@ -387,7 +812,7 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                       </select>
                     ) : (
                       <span
-                        title="Holatni faqat Avez Sharipov o'zgartira oladi"
+                        title="Holatni faqat Avez Sharipov va Mamadaliyeva K.R. o'zgartira oladi"
                         className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${statusStyles.select}`}
                       >
                         {contract.status === 'hali_boshlanmagan'
@@ -401,7 +826,7 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                     {onSaveEdit && (
                       <button
                         onClick={() => handleOpenEdit(contract)}
-                        className="p-1 rounded-lg border border-slate-300/80 bg-white/80 text-slate-600 hover:text-[#0F2942] hover:bg-white transition-colors cursor-pointer"
+                        className="p-1 rounded-lg border border-slate-400/50 bg-white/60 text-slate-700 hover:text-[#0F2942] hover:bg-white transition-colors cursor-pointer"
                         title="Shartnomani tahrirlash"
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -412,7 +837,7 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                       <button
                         type="button"
                         onClick={() => setDeletingContract(contract)}
-                        className="p-1 rounded-lg border border-red-200 bg-red-50/80 text-red-600 hover:text-red-700 hover:bg-red-100 transition-colors cursor-pointer"
+                        className="p-1 rounded-lg border border-red-300 bg-red-100/80 text-red-700 hover:text-red-800 hover:bg-red-200 transition-colors cursor-pointer"
                         title="Shartnomani o'chirish"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -432,49 +857,217 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
-                      <span className="text-[10px] font-mono text-slate-500 uppercase block mb-0.5">
+                      <span className="text-[10px] font-mono text-slate-700 uppercase block mb-0.5">
                         Shartnoma mablag&apos;i:
                       </span>
-                      <span className="font-bold text-[#108A54] font-mono text-xs sm:text-sm">
+                      <span className="font-bold text-[#0B663E] font-mono text-xs sm:text-sm">
                         {contract.amount}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[10px] font-mono text-slate-500 uppercase block mb-0.5">
+                      <span className="text-[10px] font-mono text-slate-700 uppercase block mb-0.5">
                         Buyurtmachi:
                       </span>
-                      <span className="font-semibold text-slate-800 flex items-center gap-1 text-xs">
-                        <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span className="font-semibold text-slate-900 flex items-center gap-1 text-xs">
+                        <User className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                         <span>{contract.client || '—'}</span>
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[10px] font-mono text-slate-500 uppercase block mb-0.5">
+                      <span className="text-[10px] font-mono text-slate-700 uppercase block mb-0.5">
                         Telefon raqami:
                       </span>
-                      <span className="font-semibold text-slate-700 font-mono text-xs flex items-center gap-1">
+                      <span className="font-semibold text-slate-800 font-mono text-xs flex items-center gap-1">
                         {contract.phone ? (
                           <>
-                            <Phone className="w-3 h-3 text-slate-400 shrink-0" />
+                            <Phone className="w-3 h-3 text-slate-600 shrink-0" />
                             <span>{contract.phone}</span>
                           </>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-slate-500">—</span>
                         )}
                       </span>
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-black/5">
-                    <span className="text-[10px] font-mono text-slate-500 uppercase font-semibold mr-1.5 inline-block">
+                  <div className="pt-2 border-t border-black/10">
+                    <span className="text-[10px] font-mono text-slate-700 uppercase font-semibold mr-1.5 inline-block">
                       Ijrochilari:
                     </span>
-                    <span className="text-slate-800 font-medium text-xs leading-relaxed">
+                    <span className="text-slate-900 font-medium text-xs leading-relaxed">
                       {contract.performers || '—'}
                     </span>
                   </div>
+
+                  {/* 4 ta mahsulot va analitik list tugmachalari */}
+                  {(() => {
+                    const arrivedDateLabel = formatDisplayDate(
+                      contract.productArrivedDate
+                    );
+                    const analyticTags = parseAnalyticNumbers(
+                      contract.analyticListNumbers
+                    );
+                    const analyticDateLabel = formatDisplayDate(
+                      contract.analyticListDate
+                    );
+                    const interactiveBtnCls = onUpdateTracking
+                      ? 'cursor-pointer hover:bg-white/95 hover:shadow-xs'
+                      : 'cursor-default';
+
+                    return (
+                      <div className="pt-2.5 border-t border-black/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                        {/* 1. Mahsulot kelganligi holati */}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateTracking &&
+                            handleOpenTracking(contract, 'arrival')
+                          }
+                          title={
+                            onUpdateTracking
+                              ? "Mahsulot kelganligi holati va sanasini tahrirlash"
+                              : "Faqat admin tahrirlay oladi"
+                          }
+                          className={`text-left px-2.5 py-2 rounded-lg border transition-all flex items-start justify-between gap-1.5 ${
+                            contract.productArrived
+                              ? 'bg-emerald-50/90 border-emerald-500/50 text-emerald-950'
+                              : 'bg-white/75 border-black/15 text-slate-800'
+                          } ${interactiveBtnCls}`}
+                        >
+                          <div className="min-w-0">
+                            <span className="text-[9px] font-mono uppercase tracking-wide text-slate-600 flex items-center gap-1">
+                              <Package className="w-3 h-3 shrink-0 text-[#0F2942]" />
+                              <span>Mahsulot holati</span>
+                            </span>
+                            <span className="mt-0.5 block font-semibold text-[11px] leading-tight truncate">
+                              {contract.productArrived ? (
+                                <span className="text-emerald-800">
+                                  Kelgan
+                                  {arrivedDateLabel ? ` • ${arrivedDateLabel}` : ''}
+                                </span>
+                              ) : (
+                                <span className="text-amber-800">Kelmagan</span>
+                              )}
+                            </span>
+                          </div>
+                          {onUpdateTracking && (
+                            <Pencil className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
+                          )}
+                        </button>
+
+                        {/* 2. Mahsulot ID raqami */}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateTracking &&
+                            handleOpenTracking(contract, 'productId')
+                          }
+                          title={
+                            onUpdateTracking
+                              ? "Mahsulot ID raqamini kiritish"
+                              : "Faqat admin tahrirlay oladi"
+                          }
+                          className={`text-left px-2.5 py-2 rounded-lg border bg-white/75 border-black/15 text-[#0F2942] transition-all flex items-start justify-between gap-1.5 ${interactiveBtnCls}`}
+                        >
+                          <div className="min-w-0">
+                            <span className="text-[9px] font-mono uppercase tracking-wide text-slate-600 flex items-center gap-1">
+                              <Hash className="w-3 h-3 shrink-0 text-[#0F2942]" />
+                              <span>Mahsulot ID</span>
+                            </span>
+                            <span className="mt-0.5 block font-mono font-bold text-[11px] truncate">
+                              {contract.productId?.trim() ? (
+                                contract.productId
+                              ) : (
+                                <span className="font-sans font-medium text-slate-500">
+                                  Kiritilmagan
+                                </span>
+                              )}
+                            </span>
+                          </div>
+                          {onUpdateTracking && (
+                            <Pencil className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
+                          )}
+                        </button>
+
+                        {/* 3. Analitik list raqamlari */}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateTracking &&
+                            handleOpenTracking(contract, 'analyticNumbers')
+                          }
+                          title={
+                            onUpdateTracking
+                              ? "Analitik list raqamlarini kiritish"
+                              : "Faqat admin tahrirlay oladi"
+                          }
+                          className={`text-left px-2.5 py-2 rounded-lg border bg-white/75 border-black/15 text-[#0F2942] transition-all flex items-start justify-between gap-1.5 ${interactiveBtnCls}`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <span className="text-[9px] font-mono uppercase tracking-wide text-slate-600 flex items-center gap-1">
+                              <ClipboardList className="w-3 h-3 shrink-0 text-[#0F2942]" />
+                              <span>Analitik list №</span>
+                            </span>
+                            {analyticTags.length > 0 ? (
+                              <span className="mt-0.5 flex flex-wrap gap-1">
+                                {analyticTags.map((num) => (
+                                  <span
+                                    key={num}
+                                    className="px-1.5 py-0.5 rounded bg-[#0F2942]/10 border border-[#0F2942]/20 font-mono font-bold text-[10px] text-[#0F2942]"
+                                  >
+                                    {num}
+                                  </span>
+                                ))}
+                              </span>
+                            ) : (
+                              <span className="mt-0.5 block font-medium text-[11px] text-slate-500">
+                                Kiritilmagan
+                              </span>
+                            )}
+                          </div>
+                          {onUpdateTracking && (
+                            <Pencil className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
+                          )}
+                        </button>
+
+                        {/* 4. Analitik list olingan sanasi */}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateTracking &&
+                            handleOpenTracking(contract, 'analyticDate')
+                          }
+                          title={
+                            onUpdateTracking
+                              ? "Analitik list olingan sanasini kiritish"
+                              : "Faqat admin tahrirlay oladi"
+                          }
+                          className={`text-left px-2.5 py-2 rounded-lg border bg-white/75 border-black/15 text-[#0F2942] transition-all flex items-start justify-between gap-1.5 ${interactiveBtnCls}`}
+                        >
+                          <div className="min-w-0">
+                            <span className="text-[9px] font-mono uppercase tracking-wide text-slate-600 flex items-center gap-1">
+                              <Calendar className="w-3 h-3 shrink-0 text-[#0F2942]" />
+                              <span>Analitik list sanasi</span>
+                            </span>
+                            <span className="mt-0.5 block font-mono font-bold text-[11px] truncate">
+                              {analyticDateLabel ? (
+                                analyticDateLabel
+                              ) : (
+                                <span className="font-sans font-medium text-slate-500">
+                                  Kiritilmagan
+                                </span>
+                              )}
+                            </span>
+                          </div>
+                          {onUpdateTracking && (
+                            <Pencil className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
+                          )}
+                        </button>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             );
@@ -715,6 +1308,35 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                 </div>
               </div>
 
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <p className="text-xs font-semibold text-[#0F2942]">
+                  Mahsulot va analitik list ma&apos;lumotlari
+                </p>
+                <ContractTrackingFieldsEditor
+                  value={{
+                    productArrived: Boolean(formData.productArrived),
+                    productArrivedDate: formData.productArrivedDate ?? '',
+                    productId: formData.productId ?? '',
+                    analyticListNumbers: formData.analyticListNumbers ?? '',
+                    analyticListDate: formData.analyticListDate ?? '',
+                  }}
+                  onChange={(next) =>
+                    setFormData({
+                      ...formData,
+                      productArrived: next.productArrived,
+                      productArrivedDate: next.productArrivedDate,
+                      productId: next.productId,
+                      analyticListNumbers: next.analyticListNumbers,
+                      analyticListDate: next.analyticListDate,
+                    })
+                  }
+                  analyticDraft={modalAnalyticDraft}
+                  onAnalyticDraftChange={setModalAnalyticDraft}
+                  onAddAnalyticTag={handleAddAnalyticTagToModal}
+                  onRemoveAnalyticTag={handleRemoveAnalyticTagFromModal}
+                />
+              </div>
+
               <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-3">
                 <button
                   type="button"
@@ -738,6 +1360,69 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                     : modalMode === 'create'
                     ? 'Shartnomani Saqlash'
                     : "O'zgarishlarni Saqlash"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Admin Quick-Edit Tracking Modal (Mahsulot holati, ID, Analitik list raqamlari & sanasi) */}
+      {trackingContract && trackingForm && onUpdateTracking && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto max-h-[92vh]">
+            <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+              <div className="min-w-0">
+                <h3 className="text-base font-bold text-[#0F2942] truncate">
+                  Mahsulot va analitik list ma&apos;lumotlari
+                </h3>
+                <p className="text-xs font-mono text-slate-500 truncate">
+                  № {trackingContract.tr} • {trackingContract.number}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleCloseTracking}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSubmitTracking}
+              className="p-4 sm:p-5 space-y-4 overflow-y-auto"
+            >
+              {trackingError && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
+                  {trackingError}
+                </div>
+              )}
+
+              <ContractTrackingFieldsEditor
+                value={trackingForm}
+                onChange={setTrackingForm}
+                analyticDraft={analyticDraft}
+                onAnalyticDraftChange={setAnalyticDraft}
+                onAddAnalyticTag={handleAddAnalyticTagToTracking}
+                onRemoveAnalyticTag={handleRemoveAnalyticTagFromTracking}
+                highlightedField={trackingField}
+              />
+
+              <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleCloseTracking}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  Bekor qilish
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingTracking}
+                  className="px-5 py-2 rounded-xl bg-[#108A54] hover:bg-[#0d6e43] text-white text-xs font-semibold shadow-xs cursor-pointer disabled:opacity-50"
+                >
+                  {savingTracking ? 'Saqlanmoqda...' : 'Saqlash'}
                 </button>
               </div>
             </form>
