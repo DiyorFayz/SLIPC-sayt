@@ -29,12 +29,15 @@ import {
   UserProfile,
 } from '@/lib/supabaseContracts';
 import { ContractsBoard } from '@/components/ContractsBoard';
+import { markIntroSkipped } from '@/components/IntroSplash';
 import {
   AlertCircle,
   ArrowLeft,
   Award,
   Briefcase,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileText,
   Key,
   Lock,
@@ -44,6 +47,8 @@ import {
   ShieldCheck,
   Wifi,
 } from 'lucide-react';
+
+const STAFF_CABINET_PASSCODE = 'slipc2026';
 
 interface StaffCabinetPageProps {
   params: {
@@ -81,10 +86,15 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [submittingLogin, setSubmittingLogin] = useState(false);
 
+  // Simple password gate state (used for all non-admin employee cabinets)
+  const [staffPasscodeChecked, setStaffPasscodeChecked] = useState(requiresAuth);
+  const [staffUnlocked, setStaffUnlocked] = useState(false);
+  const [staffPassword, setStaffPassword] = useState('');
+  const [staffLoginError, setStaffLoginError] = useState<string | null>(null);
+  const [showStaffPassword, setShowStaffPassword] = useState(false);
+
   // Contracts state
-  const [allContracts, setAllContracts] = useState<LabContract[]>(
-    requiresAuth ? [] : INITIAL_LAB_CONTRACTS
-  );
+  const [allContracts, setAllContracts] = useState<LabContract[]>([]);
   const [loadingContracts, setLoadingContracts] = useState(true);
   const [dbError, setDbError] = useState<string | null>(null);
   const [dbReady, setDbReady] = useState(false);
@@ -136,7 +146,30 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
     [requiresAuth]
   );
 
-  // Check Supabase Auth session when opening Avez Sharipov's cabinet
+  // Mark intro as skipped whenever returning to main site from a cabinet
+  useEffect(() => {
+    markIntroSkipped();
+  }, []);
+
+  // Check sessionStorage unlock state for non-admin staff cabinets
+  useEffect(() => {
+    if (requiresAuth || !member) {
+      setStaffPasscodeChecked(true);
+      return;
+    }
+    try {
+      const saved = sessionStorage.getItem(
+        `slipc_staff_cabinet_unlocked_${member.id}`
+      );
+      setStaffUnlocked(saved === '1');
+    } catch {
+      setStaffUnlocked(false);
+    } finally {
+      setStaffPasscodeChecked(true);
+    }
+  }, [requiresAuth, member]);
+
+  // Check Supabase Auth session when opening protected admin cabinets
   useEffect(() => {
     if (!requiresAuth) return;
     let mounted = true;
@@ -175,10 +208,11 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
     }
   }, []);
 
-  // Load contracts & subscribe to Realtime only when authorized
+  // Load contracts & subscribe to Realtime only when authorized / unlocked
   useEffect(() => {
     if (!member) return;
     if (requiresAuth && (authLoading || !isAuthorizedCabinetOwner)) return;
+    if (!requiresAuth && (!staffPasscodeChecked || !staffUnlocked)) return;
 
     let active = true;
     let syncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -274,11 +308,20 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
       if (syncTimer) clearTimeout(syncTimer);
       supabase.removeChannel(channel);
     };
-  }, [member, requiresAuth, authLoading, isAuthorizedCabinetOwner, params.slug, syncFromSupabaseSilently]);
+  }, [
+    member,
+    requiresAuth,
+    authLoading,
+    isAuthorizedCabinetOwner,
+    staffPasscodeChecked,
+    staffUnlocked,
+    params.slug,
+    syncFromSupabaseSilently,
+  ]);
 
   const staffContracts = useMemo(() => {
     if (!member) return [];
-    if (member.id === 'mamadaliyeva') {
+    if (member.id === 'mamadaliyeva' || member.id === 'mamajonova') {
       return allContracts;
     }
     return filterContractsForStaff(allContracts, member.id);
@@ -319,6 +362,42 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
     await supabase.auth.signOut();
     setSession(null);
     setAuthProfile(null);
+    setAllContracts([]);
+  }
+
+  function handleStaffPasscodeLogin(e: React.FormEvent) {
+    e.preventDefault();
+    if (!member) return;
+    if (staffPassword.trim() === STAFF_CABINET_PASSCODE) {
+      setStaffLoginError(null);
+      setStaffUnlocked(true);
+      setStaffPassword('');
+      try {
+        sessionStorage.setItem(
+          `slipc_staff_cabinet_unlocked_${member.id}`,
+          '1'
+        );
+      } catch {
+        // Ignore sessionStorage restrictions if unavailable
+      }
+    } else {
+      setStaffLoginError("Parol noto'g'ri. Qaytadan urinib ko'ring.");
+    }
+  }
+
+  function handleStaffLock() {
+    if (member) {
+      try {
+        sessionStorage.removeItem(
+          `slipc_staff_cabinet_unlocked_${member.id}`
+        );
+      } catch {
+        // Ignore sessionStorage restrictions
+      }
+    }
+    setStaffUnlocked(false);
+    setStaffPassword('');
+    setStaffLoginError(null);
     setAllContracts([]);
   }
 
@@ -409,7 +488,7 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
     );
   }
 
-  if (requiresAuth && authLoading) {
+  if ((requiresAuth && authLoading) || (!requiresAuth && !staffPasscodeChecked)) {
     return (
       <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
@@ -420,8 +499,10 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
     );
   }
 
-  // Supabase Auth Login Gate for Professor Avez Sharipov's cabinet
-  if (requiresAuth && !session) {
+  // Login Gate: Supabase Auth (email + password) for admin cabinets, or password-only for staff cabinets
+  if ((requiresAuth && !session) || (!requiresAuth && !staffUnlocked)) {
+    const activeError = requiresAuth ? loginError : staffLoginError;
+
     return (
       <div className="min-h-screen bg-[#F4F6FB] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
@@ -442,7 +523,9 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
             {member.name}
           </h1>
           <p className="mt-1.5 text-sm text-slate-500">
-            Kabinetga kirish uchun Supabase Email va parolingizni kiriting
+            {requiresAuth
+              ? 'Kabinetga kirish uchun Supabase Email va parolingizni kiriting'
+              : 'Kabinetga kirish uchun parolni kiriting'}
           </p>
         </div>
 
@@ -450,34 +533,39 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="h-1.5 w-full bg-[#0F2942]" />
             <div className="p-6 sm:p-8">
-              {loginError && (
+              {activeError && (
                 <div className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2.5 text-red-700 text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{loginError}</span>
+                  <span>{activeError}</span>
                 </div>
               )}
 
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-[#0F2942] uppercase tracking-wider mb-1.5">
-                    Email
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder={
-                        isKomilaCabinet
-                          ? 'mamadaliyeva@slipc-lab.uz'
-                          : 'a.sharipov@slipc-lab.uz'
-                      }
-                      className="w-full pl-10 pr-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F2942]/15 focus:border-[#0F2942]"
-                    />
+              <form
+                onSubmit={requiresAuth ? handleLogin : handleStaffPasscodeLogin}
+                className="space-y-4"
+              >
+                {requiresAuth && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#0F2942] uppercase tracking-wider mb-1.5">
+                      Email
+                    </label>
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder={
+                          isKomilaCabinet
+                            ? 'mamadaliyeva@slipc-lab.uz'
+                            : 'a.sharipov@slipc-lab.uz'
+                        }
+                        className="w-full pl-10 pr-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F2942]/15 focus:border-[#0F2942]"
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div>
                   <label className="block text-xs font-semibold text-[#0F2942] uppercase tracking-wider mb-1.5">
@@ -486,22 +574,54 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
                   <div className="relative">
                     <Key className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
-                      type="password"
+                      type={
+                        requiresAuth
+                          ? 'password'
+                          : showStaffPassword
+                          ? 'text'
+                          : 'password'
+                      }
                       required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      value={requiresAuth ? password : staffPassword}
+                      onChange={(e) => {
+                        if (requiresAuth) {
+                          setPassword(e.target.value);
+                        } else {
+                          setStaffPassword(e.target.value);
+                          if (staffLoginError) setStaffLoginError(null);
+                        }
+                      }}
                       placeholder="Parolni kiriting"
-                      className="w-full pl-10 pr-3.5 py-2.5 text-sm text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F2942]/15 focus:border-[#0F2942]"
+                      autoFocus={!requiresAuth}
+                      className="w-full pl-10 pr-10 py-2.5 text-sm text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F2942]/15 focus:border-[#0F2942]"
                     />
+                    {!requiresAuth && (
+                      <button
+                        type="button"
+                        onClick={() => setShowStaffPassword((v) => !v)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                        title={
+                          showStaffPassword
+                            ? 'Parolni yashirish'
+                            : "Parolni ko'rsatish"
+                        }
+                      >
+                        {showStaffPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    )}
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  disabled={submittingLogin}
+                  disabled={requiresAuth && submittingLogin}
                   className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0F2942] hover:bg-[#173a5e] text-white text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
                 >
-                  {submittingLogin ? (
+                  {requiresAuth && submittingLogin ? (
                     <>
                       <RefreshCw className="w-4 h-4 animate-spin" />
                       <span>Tekshirilmoqda...</span>
@@ -518,7 +638,7 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
               <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-[#0F2942]" />
-                  <span>Supabase Auth</span>
+                  <span>{requiresAuth ? 'Supabase Auth' : 'Xodim kabineti'}</span>
                 </span>
                 <Link
                   href="/"
@@ -640,10 +760,10 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
               <span className="hidden sm:inline">Asosiy saytga qaytish</span>
             </Link>
 
-            {requiresAuth && session && (
+            {((requiresAuth && session) || (!requiresAuth && staffUnlocked)) && (
               <button
                 type="button"
-                onClick={handleLogout}
+                onClick={requiresAuth ? handleLogout : handleStaffLock}
                 className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl text-red-600 bg-red-50 hover:bg-red-100 border border-red-100 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -737,6 +857,8 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
           <p className="text-xs sm:text-sm text-[#475569] mt-1 font-body">
             {isKomilaCabinet
               ? "Barcha laboratoriya shartnomalari (admin boshqaruv kabineti — barcha o'zgarishlar real vaqtda saqlanadi)"
+              : member.id === 'mamajonova'
+              ? "Barcha laboratoriya shartnomalari (faqat o'qish rejimi — real vaqtda yangilanadi)"
               : `Faqat ${member.name} ishtirok etgan shartnomalar ro'yxati`}
           </p>
         </div>

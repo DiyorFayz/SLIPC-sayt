@@ -6,6 +6,7 @@ import { TRANSLATIONS } from '@/data/translations';
 import { LAB_ROOMS, LAB_SOPS } from '@/data/laboratoryData';
 
 import { Header } from '@/components/Header';
+import { IntroSplash } from '@/components/IntroSplash';
 import { HeroSection } from '@/components/HeroSection';
 import { HandoverBanner } from '@/components/HandoverBanner';
 import { DepartmentsSlider } from '@/components/DepartmentsSlider';
@@ -47,6 +48,12 @@ export default function Home() {
   const [isNewsOpen, setIsNewsOpen] = useState(false);
   const [isStaffOpen, setIsStaffOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [logoLandingPulse, setLogoLandingPulse] = useState(false);
+
+  const handleIntroLogoLanded = () => {
+    setLogoLandingPulse(true);
+    setTimeout(() => setLogoLandingPulse(false), 650);
+  };
 
   // Handlers
   const handleSelectRoom = (room: LabRoom) => {
@@ -69,6 +76,12 @@ export default function Home() {
 
   return (
     <div className="relative min-h-screen flex flex-col pharmi-canvas text-[#0F172A] selection:bg-[#0F2942] selection:text-white overflow-x-hidden">
+      {/* First-visit animated WebM intro that transitions logo smoothly into Header */}
+      <IntroSplash
+        currentLang={currentLang}
+        onLogoLanded={handleIntroLogoLanded}
+      />
+
       {/* Subtle Ambient Academic Mesh for Depth */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
         <div className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full bg-[#0F2942]/[0.04] blur-3xl" />
@@ -85,6 +98,7 @@ export default function Home() {
         onOpenEducation={() => setIsEducationOpen(true)}
         onOpenNews={() => setIsNewsOpen(true)}
         onOpenStaff={() => setIsStaffOpen(true)}
+        logoLandingPulse={logoLandingPulse}
       />
 
       {/* Main Single-Screen / Compact Hub Area */}

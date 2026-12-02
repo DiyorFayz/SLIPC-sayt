@@ -290,8 +290,6 @@ export const StaffModal: React.FC<StaffModalProps> = ({
                               <div className="pt-2">
                                 <Link
                                   href={`/staff/cabinet/${member.id}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0F2942] hover:bg-[#108A54] text-white font-sans text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                                 >
                                   <Briefcase className="w-3.5 h-3.5 shrink-0" />

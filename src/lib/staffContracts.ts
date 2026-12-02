@@ -97,6 +97,12 @@ export const CABINET_STAFF_OPTIONS: StaffPerformerOption[] = [
     displayName: 'Mamadaliyeva K.R.',
     roleLabel: 'Laborant',
   },
+  {
+    id: 'mamajonova',
+    contractName: 'Mamajonova M.N.',
+    displayName: 'Mamajonova M.N.',
+    roleLabel: 'Sifat tizimi nazoratchisi',
+  },
 ];
 
 export const CONTRACT_STATUS_LABELS: Record<ContractStatus, string> = {
@@ -170,6 +176,10 @@ const STAFF_PERFORMER_MATCHERS: Record<string, RegExp[]> = {
     /(?<![a-z])mamadaliyeva(?:\s+k(?:\.?\s*r)?)?(?:\.|(?![a-z]))/i,
     /(?<![a-z])k\.?\s*r\.?\s*mamadaliyeva(?![a-z])/i,
     /(?<![a-z])komila(?![a-z])/i,
+  ],
+  mamajonova: [
+    /(?<![a-z])mamajonova(?:\s+m(?:\.?\s*n)?)?(?:\.|(?![a-z]))/i,
+    /(?<![a-z])m\.?\s*n\.?\s*mamajonova(?![a-z])/i,
   ],
 };
 

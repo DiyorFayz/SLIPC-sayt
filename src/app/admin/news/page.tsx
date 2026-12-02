@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { markIntroSkipped } from '@/components/IntroSplash';
 import { NewsItem, fetchAllNews, saveNewsItem, deleteNewsItem, INITIAL_NEWS_ITEMS } from '@/data/newsData';
 import {
   Lock,
@@ -33,6 +34,10 @@ const MASTER_PASSWORD = 'Diyorfayz2003';
 
 export default function AdminNewsPage() {
   const [session, setSession] = useState<{ user: { email: string } } | null>(null);
+
+  useEffect(() => {
+    markIntroSkipped();
+  }, []);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authSuccess, setAuthSuccess] = useState<string | null>(null);

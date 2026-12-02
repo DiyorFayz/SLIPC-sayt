@@ -109,6 +109,7 @@ export const STAFF_MEMBERS: StaffMember[] = [
     name: "Mamajonova M.N.",
     image: "/staff/mamajonova.svg",
     category: "quality",
+    hasCabinet: true,
     title: {
       uz: "Sifat tizimi nazoratchisi",
       ru: "Контролер системы качества",

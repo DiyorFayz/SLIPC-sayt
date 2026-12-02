@@ -15,6 +15,7 @@ interface HeaderProps {
   onOpenEducation: () => void;
   onOpenNews: () => void;
   onOpenStaff: () => void;
+  logoLandingPulse?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -26,6 +27,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenEducation,
   onOpenNews,
   onOpenStaff,
+  logoLandingPulse = false,
 }) => {
   const t = TRANSLATIONS[currentLang];
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -61,7 +63,14 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
           {/* Brand / Logo Mark */}
           <a href="#" className="flex items-center gap-3 shrink-0 group">
-            <div className="p-1 rounded-lg bg-white border border-[#E2E8F0] shadow-2xs group-hover:border-[#0F2942]/40 transition-colors overflow-hidden">
+            <div
+              id="header-brand-logo"
+              className={`p-1 rounded-lg bg-white border shadow-2xs group-hover:border-[#0F2942]/40 transition-all duration-300 overflow-hidden ${
+                logoLandingPulse
+                  ? 'border-[#108A54] ring-4 ring-[#108A54]/25 scale-110'
+                  : 'border-[#E2E8F0] scale-100'
+              }`}
+            >
               <img
                 src={currentLang === 'uz' ? '/logo-ifbil.webp' : '/logo-slipc.webp'}
                 alt={currentLang === 'uz' ? 'IFBIL' : 'SLIPC'}

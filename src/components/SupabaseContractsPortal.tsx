@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { markIntroSkipped } from '@/components/IntroSplash';
 import {
   CONTRACT_STATUS_OPTIONS,
   ContractColumnMap,
@@ -97,6 +98,10 @@ export const SupabaseContractsPortal: React.FC = () => {
   const [formValues, setFormValues] = useState<ContractFormValues>(EMPTY_FORM);
   const [savingForm, setSavingForm] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    markIntroSkipped();
+  }, []);
 
   // Admin Delete Confirmation state
   const [deletingContract, setDeletingContract] =
