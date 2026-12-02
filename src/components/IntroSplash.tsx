@@ -33,19 +33,38 @@ export function markIntroSkipped(): void {
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-// Exact normalized bounding box of the hexagon emblem in the 16:9 end frame
-const EMBLEM_BOUNDS = {
+// Exact normalized bounding box of the hexagon emblem in the 16:9 desktop end frame
+const DESKTOP_EMBLEM_BOUNDS = {
   leftPct: 0.191146,
   topPct: 0.301852,
   widthPct: 0.209896,
   heightPct: 0.394444,
 };
 
+// Exact normalized bounding box of the hexagon emblem in the 9:16 mobile end frame
+const MOBILE_EMBLEM_BOUNDS = {
+  leftPct: 0.311111,
+  topPct: 0.227083,
+  widthPct: 0.374074,
+  heightPct: 0.221875,
+};
+
+function isAndroidOrIosDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isAndroid = /Android/i.test(ua);
+  const isIOS =
+    /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return isAndroid || isIOS;
+}
+
 export const IntroSplash: React.FC<IntroSplashProps> = ({
   currentLang,
   onLogoLanded,
 }) => {
   const [phase, setPhase] = useState<IntroPhase>('idle');
+  const [isMobileDevice, setIsMobileDevice] = useState(false);
   const [isWhiteStage, setIsWhiteStage] = useState(false);
   const [needsManualPlay, setNeedsManualPlay] = useState(false);
   const [flightCoords, setFlightCoords] = useState<{
@@ -80,6 +99,8 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
         setPhase('done');
         return;
       }
+
+      setIsMobileDevice(isAndroidOrIosDevice());
     } catch {
       // Fall through to play intro if sessionStorage is unavailable
     }
@@ -117,11 +138,15 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
       return;
     }
 
+    const activeBounds = isMobileDevice
+      ? MOBILE_EMBLEM_BOUNDS
+      : DESKTOP_EMBLEM_BOUNDS;
+
     const from: RectBox = {
-      left: frameRect.left + frameRect.width * EMBLEM_BOUNDS.leftPct,
-      top: frameRect.top + frameRect.height * EMBLEM_BOUNDS.topPct,
-      width: frameRect.width * EMBLEM_BOUNDS.widthPct,
-      height: frameRect.height * EMBLEM_BOUNDS.heightPct,
+      left: frameRect.left + frameRect.width * activeBounds.leftPct,
+      top: frameRect.top + frameRect.height * activeBounds.topPct,
+      width: frameRect.width * activeBounds.widthPct,
+      height: frameRect.height * activeBounds.heightPct,
     };
 
     const paddingOffset = 4;
@@ -135,7 +160,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
     setIsWhiteStage(true);
     setFlightCoords({ from, to });
     setPhase('flying');
-  }, [markPlayed, onLogoLanded]);
+  }, [isMobileDevice, markPlayed, onLogoLanded]);
 
   // Ensure smooth muted autoplay & safety fallback timer
   useEffect(() => {
@@ -212,14 +237,18 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({
       >
         {phase === 'playing' && (
           <>
-            {/* Maintain exact 16:9 container inside viewport so end-frame emblem coordinates align 1:1 */}
+            {/* Maintain exact 16:9 desktop or 9:16 mobile container so end-frame emblem coordinates align 1:1 */}
             <div
               ref={videoBoxRef}
-              className="relative w-full max-w-[177.78vh] aspect-video flex items-center justify-center"
+              className={
+                isMobileDevice
+                  ? 'relative h-full max-h-[100dvh] w-full max-w-[56.25dvh] aspect-[9/16] flex items-center justify-center'
+                  : 'relative w-full max-w-[177.78vh] aspect-video flex items-center justify-center'
+              }
             >
               <video
                 ref={videoRef}
-                src="/intro.webm"
+                src={isMobileDevice ? '/intro-mobile.webm' : '/intro.webm'}
                 autoPlay
                 muted
                 playsInline
