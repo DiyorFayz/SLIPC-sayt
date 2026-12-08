@@ -14,10 +14,10 @@ import {
   Building2,
   FileText,
   Sparkles,
-  PlayCircle,
 } from 'lucide-react';
 import { TelegramIcon } from '@/components/ui/TelegramIcon';
 import { HistoryModal } from '@/components/HistoryModal';
+import { YouTubeEmbedCard } from '@/components/YouTubeEmbedCard';
 import { STAFF_MEMBERS } from '@/data/staffData';
 import { CometCard } from '@/components/ui/comet-card';
 
@@ -96,16 +96,17 @@ export const AboutModal: React.FC<AboutModalProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#101F52]/30 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#101F52]/45"
           />
 
           {/* Modal Container */}
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            initial={{ opacity: 0, y: 16, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.98 }}
-            transition={{ type: 'spring', duration: 0.32, bounce: 0 }}
+            exit={{ opacity: 0, y: 16, scale: 0.99 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
             className="relative w-full sm:max-w-4xl glass-modal rounded-t-2xl sm:rounded-lg overflow-hidden flex flex-col max-h-[92dvh] z-10"
           >
@@ -143,40 +144,15 @@ export const AboutModal: React.FC<AboutModalProps> = ({
 
             {/* Body */}
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain ios-momentum-scroll modal-scroll-area p-4 sm:p-7 space-y-6 sm:space-y-7 bg-[#F4F6F9] ios-momentum-scroll overscroll-contain">
-              {/* Top Video Showcase (YouTube Embed) */}
-              <div className="rounded-2xl bg-white/95 border border-[#DDE2EF] shadow-sm overflow-hidden">
-                <div className="px-4 sm:px-5 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-2 bg-slate-50/70">
-                  <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#0F2942]">
-                    <PlayCircle className="w-4 h-4 text-[#108A54] shrink-0" />
-                    <span>
-                      {currentLang === 'uz'
-                        ? 'Laboratoriya haqida video taqdimot'
-                        : currentLang === 'ru'
-                        ? 'Видеопрезентация лаборатории'
-                        : 'Laboratory Video Presentation'}
-                    </span>
-                  </div>
-                  <a
-                    href="https://youtu.be/rqc9yGkgvBo?si=3MT556TBPIxrmmBr"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] font-mono font-semibold text-[#24356F] hover:text-[#108A54] inline-flex items-center gap-1 shrink-0"
-                  >
-                    <span>YouTube</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-                <div className="aspect-video w-full bg-slate-950">
-                  <iframe
-                    src="https://www.youtube.com/embed/rqc9yGkgvBo?rel=0"
-                    title="SLIPC Laboratory Video"
-                    className="w-full h-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                  />
-                </div>
-              </div>
+              {/* Top Video Showcase (Lightweight Facade -> Instant Modal Open) */}
+              <YouTubeEmbedCard
+                videoId="rqc9yGkgvBo"
+                youtubeUrl="https://youtu.be/rqc9yGkgvBo?si=3MT556TBPIxrmmBr"
+                posterSrc="/images/about-video-cover.webp"
+                currentLang={currentLang}
+                isActive={isOpen}
+                variant="modal"
+              />
 
               {/* Laboratory Description */}
               <div className="p-5 sm:p-6 rounded-2xl bg-white/95 border border-[#DDE2EF] shadow-sm">
