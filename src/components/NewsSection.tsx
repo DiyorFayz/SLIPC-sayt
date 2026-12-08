@@ -56,33 +56,61 @@ export const NewsSection: React.FC<NewsSectionProps> = ({ currentLang }) => {
           </div>
         </div>
 
-        <div className="divide-y divide-slate-200">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {newsItems.map((item) => (
-            <article key={item.id} className="py-6 first:pt-0 last:pb-0">
-              <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-                <time className="text-sm text-slate-400 shrink-0 sm:w-28 tabular-nums">{item.date}</time>
-                {item.image && (
-                  <div className="w-full sm:w-40 h-28 shrink-0 rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-                    <img
-                      src={item.image}
-                      alt={item.title?.[currentLang] || item.title?.uz || 'Rasm'}
-                      className="w-full h-full object-cover"
-                    />
+            <article
+              key={item.id}
+              className="aspect-[9/16] w-full rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-lg hover:border-[#108A54]/50 transition-all duration-300 flex flex-col overflow-hidden group"
+            >
+              {/* 1:1 Image Frame */}
+              <div className="aspect-square w-full shrink-0 relative bg-white border-b border-slate-100 overflow-hidden flex items-center justify-center">
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt={item.title?.[currentLang] || item.title?.uz || 'Rasm'}
+                    className="w-full h-full object-contain p-2.5 group-hover:scale-[1.03] transition-transform duration-300"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-[#EEF3FA] via-white to-[#E8F5EF] flex flex-col items-center justify-center p-6 text-center gap-3">
+                    <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                      <img
+                        src={currentLang === 'uz' ? '/logo-ifbil.webp' : '/logo-slipc.webp'}
+                        alt="SLIPC"
+                        className="w-16 h-16 object-contain"
+                      />
+                    </div>
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#24356F] bg-white/90 px-3 py-1 rounded-full border border-slate-200">
+                      {item.category?.[currentLang] || item.category?.uz || 'SLIPC News'}
+                    </span>
                   </div>
                 )}
-                <div className="flex-1">
-                  <h3 className="text-base font-semibold text-slate-900 leading-snug mb-1">
+
+                <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-emerald-50/95 text-emerald-700 border border-emerald-200 font-mono font-bold uppercase text-[10px]">
+                  {item.category?.[currentLang] || item.category?.uz || ''}
+                </span>
+              </div>
+
+              {/* Remaining Area: Text Content */}
+              <div className="flex-1 min-h-0 p-4 sm:p-5 flex flex-col justify-between bg-white">
+                <div className="flex-1 min-h-0 flex flex-col">
+                  <time className="text-xs font-mono text-slate-400 mb-2 tabular-nums shrink-0">
+                    {item.date}
+                  </time>
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug line-clamp-3 shrink-0">
                     {item.title?.[currentLang] || item.title?.uz || ''}
                   </h3>
-                  <p className="text-sm text-slate-500 leading-relaxed mb-3">
+                  <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mt-2 overflow-y-auto pr-1 flex-1">
                     {item.summary?.[currentLang] || item.summary?.uz || ''}
                   </p>
+                </div>
+
+                <div className="mt-3 pt-2.5 border-t border-slate-100 shrink-0">
                   {item.link && (
                     <a
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-slate-900 hover:text-slate-600 transition-colors inline-flex items-center gap-1"
+                      className="text-xs sm:text-sm font-medium text-[#101F52] hover:text-[#12715A] transition-colors inline-flex items-center gap-1"
                     >
                       {t.newsReadMore}
                       <ArrowRight className="w-3.5 h-3.5" />

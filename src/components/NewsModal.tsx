@@ -86,7 +86,7 @@ export const NewsModal: React.FC<NewsModalProps> = ({
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={{ type: 'spring', duration: 0.32, bounce: 0 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full sm:max-w-4xl glass-modal sm:rounded-2xl overflow-hidden flex flex-col h-[94vh] sm:h-[90vh] max-h-[94vh] overscroll-contain z-10"
+            className="relative w-full sm:max-w-6xl glass-modal sm:rounded-2xl overflow-hidden flex flex-col h-[95vh] sm:h-[92vh] max-h-[95vh] overscroll-contain z-10"
           >
             {/* Top Brand Accent Bar */}
             <div className="h-1 w-full bg-gradient-to-r from-[#24356F] via-[#344A94] to-[#12715A] shrink-0" />
@@ -141,59 +141,77 @@ export const NewsModal: React.FC<NewsModalProps> = ({
             </div>
 
             {/* Body */}
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain ios-momentum-scroll modal-scroll-area p-5 sm:p-7 space-y-4 bg-[#F3F5FB]/40">
-              {newsItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="glass-card rounded-2xl p-5 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between text-xs font-mono text-[#5C6478] mb-2.5">
-                      <span className="flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-[#24356F]" />
-                        <span>{item.date}</span>
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#E3F1EC] text-[#12715A] font-bold uppercase text-[11px]">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain ios-momentum-scroll modal-scroll-area p-5 sm:p-7 bg-[#F3F5FB]/40">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+                {newsItems.map((item) => (
+                  <article
+                    key={item.id}
+                    className="aspect-[9/16] w-full rounded-2xl bg-white border border-[#DDE2EF] shadow-sm hover:border-[#108A54]/50 hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden group"
+                  >
+                    {/* Top 1:1 Square Media Area */}
+                    <div className="aspect-square w-full shrink-0 relative bg-white border-b border-[#E2E8F0] overflow-hidden flex items-center justify-center">
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.title?.[currentLang] || item.title?.uz || 'Yangilik rasmi'}
+                          className="w-full h-full object-contain p-2.5 group-hover:scale-[1.03] transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-[#EEF3FA] via-white to-[#E8F5EF] flex flex-col items-center justify-center p-6 text-center gap-3">
+                          <div className="p-3.5 rounded-2xl bg-white border border-[#DDE2EF] shadow-xs">
+                            <img
+                              src={currentLang === 'uz' ? '/logo-ifbil.webp' : '/logo-slipc.webp'}
+                              alt="SLIPC"
+                              className="w-16 h-16 object-contain"
+                            />
+                          </div>
+                          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#24356F] bg-white/90 px-3 py-1 rounded-full border border-[#DDE2EF]">
+                            {item.category?.[currentLang] || item.category?.uz || 'SLIPC News'}
+                          </span>
+                        </div>
+                      )}
+
+                      <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#E3F1EC]/95 backdrop-blur-xs text-[#12715A] border border-[#12715A]/20 font-mono font-bold uppercase text-[10px] shadow-2xs">
                         {item.category?.[currentLang] || item.category?.uz || ''}
                       </span>
                     </div>
 
-                    <h3 className="text-base sm:text-lg font-bold font-display text-[#1B1F2A] leading-snug">
-                      {item.title?.[currentLang] || item.title?.uz || ''}
-                    </h3>
+                    {/* Remaining Area: Text Content */}
+                    <div className="flex-1 min-h-0 p-4 sm:p-5 flex flex-col justify-between bg-white">
+                      <div className="flex-1 min-h-0 flex flex-col">
+                        <div className="flex items-center gap-1.5 text-xs font-mono text-[#5C6478] mb-2 shrink-0">
+                          <Calendar className="w-3.5 h-3.5 text-[#24356F]" />
+                          <span>{item.date}</span>
+                        </div>
 
-                    {item.image && (
-                      <div className="my-3 rounded-xl overflow-hidden border border-[#DDE2EF] bg-white max-h-80 flex items-center justify-center p-1.5">
-                        <img
-                          src={item.image}
-                          alt={item.title?.[currentLang] || item.title?.uz || 'Yangilik rasmi'}
-                          className="w-full max-h-72 object-contain rounded-lg hover:scale-[1.01] transition-transform duration-300"
-                        />
+                        <h3 className="text-sm sm:text-base font-bold font-display text-[#1B1F2A] leading-snug line-clamp-3 shrink-0">
+                          {item.title?.[currentLang] || item.title?.uz || ''}
+                        </h3>
+
+                        <p className="text-xs sm:text-[13px] text-[#5C6478] mt-2 leading-relaxed font-body overflow-y-auto pr-1 flex-1">
+                          {item.summary?.[currentLang] || item.summary?.uz || ''}
+                        </p>
                       </div>
-                    )}
 
-                    <p className="text-xs sm:text-sm text-[#5C6478] mt-2 leading-relaxed font-body">
-                      {item.summary?.[currentLang] || item.summary?.uz || ''}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-[#DDE2EF] flex items-center justify-between">
-                    {item.link ? (
-                      <a
-                        href={item.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs font-mono font-bold text-[#24356F] hover:text-[#12715A] hover:underline inline-flex items-center gap-1.5"
-                      >
-                        <span>{t.newsReadMore}</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    ) : (
-                      <span className="text-xs text-slate-400">SLIPC Dispatches</span>
-                    )}
-                  </div>
-                </div>
-              ))}
+                      <div className="mt-3 pt-2.5 border-t border-[#DDE2EF] flex items-center justify-between shrink-0">
+                        {item.link ? (
+                          <a
+                            href={item.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-mono font-bold text-[#24356F] hover:text-[#12715A] hover:underline inline-flex items-center gap-1.5"
+                          >
+                            <span>{t.newsReadMore}</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        ) : (
+                          <span className="text-xs text-slate-400">SLIPC Dispatches</span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
 
             {/* Footer */}
