@@ -4,6 +4,26 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
   {
     "id": 1,
     "year": 2026,
+    "originalTitle": "Preclinical platforms for cancer immunotherapy: model fidelity, tumor–immune dynamics, and translational barriers",
+    "title": {
+      "uz": "Saraton immunoterapiyasi uchun klinikadan oldingi platformalar: model ishonchliligi, o'sma-immun tizimi dinamikasi va translyatsion to'siqlar",
+      "ru": "Доклинические платформы для иммунотерапии рака: достоверность моделей, динамика опухоль–иммунитет и трансляционные барьеры",
+      "en": "Preclinical platforms for cancer immunotherapy: model fidelity, tumor–immune dynamics, and translational barriers"
+    },
+    "authors": "Shokhid Gulyamov, Dilobarkhon Rakhmonova, Zarina Zoidova, Anna An, Kamal Rizaev, Avez Sharipov*",
+    "journal": "Discover Oncology. – 2026. – Springer Nature.",
+    "database": {
+      "uz": "Scopus / Web of Science",
+      "ru": "Scopus / Web of Science",
+      "en": "Scopus / Web of Science"
+    },
+    "doi": "https://doi.org/10.1007/s12672-026-06350-w",
+    "doiUrl": "https://link.springer.com/article/10.1007/s12672-026-06350-w",
+    "coverImage": "/images/journals/journal-23.webp"
+  },
+  {
+    "id": 2,
+    "year": 2026,
     "originalTitle": "Imatinib-Based Derivative: Synthesis, Computational Modeling, and Experimental Anticancer Activity",
     "title": {
       "uz": "Imatinib asosidagi hosila: Sintez, kompyuter modellashtirish va eksperimental saratonga qarshi faollik",
@@ -22,7 +42,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-1.webp"
   },
   {
-    "id": 2,
+    "id": 3,
     "year": 2026,
     "originalTitle": "Global governance, regulations, and policy responses to environmental antimicrobial resistance",
     "title": {
@@ -42,7 +62,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-2.webp"
   },
   {
-    "id": 3,
+    "id": 4,
     "year": 2026,
     "originalTitle": "Enhanced Spin-Engineering Photothermoelectric–Enzymatic Catalysis System via Lattice Mismatch-Induced Jahn–Teller Distortion for Tumor Therapy",
     "title": {
@@ -62,7 +82,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-3.webp"
   },
   {
-    "id": 4,
+    "id": 5,
     "year": 2026,
     "originalTitle": "Glycyrrhetinic Acid in Cancer Therapy: Mechanistic Insights, Therapeutic Potential, and Future Directions",
     "title": {
@@ -82,7 +102,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-4.webp"
   },
   {
-    "id": 5,
+    "id": 6,
     "year": 2025,
     "originalTitle": "Designing a sulfur vacancy redox disruptor for photothermoelectric and cascade-catalytic-driven cuproptosis–ferroptosis–apoptosis therapy",
     "title": {
@@ -102,7 +122,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-5.webp"
   },
   {
-    "id": 6,
+    "id": 7,
     "year": 2025,
     "originalTitle": "Treatment of Parkinson’s disease with an anti-inflammasome NLRP3 inhibitor derived from a natural product",
     "title": {
@@ -122,7 +142,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-6.webp"
   },
   {
-    "id": 7,
+    "id": 8,
     "year": 2025,
     "originalTitle": "Piezoelectric quantum dots as electron donors for optimizing the nanocatalytic activity of single–atom nanoenzyme",
     "title": {
@@ -142,7 +162,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-7.webp"
   },
   {
-    "id": 8,
+    "id": 9,
     "year": 2025,
     "originalTitle": "Diaquabis (dl-α-lipoato-κ2O, O′) manganese (II)",
     "title": {
@@ -162,7 +182,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-8.webp"
   },
   {
-    "id": 9,
+    "id": 10,
     "year": 2025,
     "originalTitle": "Escin’s phytochemistry and pharmacy: biosynthesis, chemistry, analysis and pharmacology",
     "title": {
@@ -182,7 +202,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-9.webp"
   },
   {
-    "id": 10,
+    "id": 11,
     "year": 2025,
     "originalTitle": "Natural Products: A Promising Avenue for Aquaporin-targeted Cancer Therapy",
     "title": {
@@ -202,7 +222,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-10.webp"
   },
   {
-    "id": 11,
+    "id": 12,
     "year": 2025,
     "originalTitle": "Assessment of the Bioactive Compounds and Metabolites in the Prevention and Management of Diabetes Mellitus",
     "title": {
@@ -222,7 +242,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-11.webp"
   },
   {
-    "id": 12,
+    "id": 13,
     "year": 2025,
     "originalTitle": "Assessment of Bioactive Compounds in Edible Mushrooms for Dietary and Therapeutic Applications",
     "title": {
@@ -242,7 +262,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-12.webp"
   },
   {
-    "id": 13,
+    "id": 14,
     "year": 2025,
     "originalTitle": "Therapeutic Role of Coumarins in Breast Cancer",
     "title": {
@@ -262,7 +282,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-13.webp"
   },
   {
-    "id": 14,
+    "id": 15,
     "year": 2025,
     "originalTitle": "Breast Cancer Pathophysiology",
     "title": {
@@ -282,7 +302,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-14.webp"
   },
   {
-    "id": 15,
+    "id": 16,
     "year": 2025,
     "originalTitle": "An energy metabolism blockade and redox homeostasis imbalance dual-pathway strategy for H2S gas-bloomed calcium overload",
     "title": {
@@ -302,7 +322,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-15.webp"
   },
   {
-    "id": 16,
+    "id": 17,
     "year": 2024,
     "originalTitle": "HPLC-MS/MS Analysis for Sphingosine 1-Phosphate after the Dephosphorylation by Hydrogen Fluoride",
     "title": {
@@ -322,7 +342,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-16.webp"
   },
   {
-    "id": 17,
+    "id": 18,
     "year": 2024,
     "originalTitle": "Urban water crisis in the global south",
     "title": {
@@ -342,7 +362,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-17.webp"
   },
   {
-    "id": 18,
+    "id": 19,
     "year": 2024,
     "originalTitle": "Environmental impacts of air pollution",
     "title": {
@@ -362,7 +382,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-18.webp"
   },
   {
-    "id": 19,
+    "id": 20,
     "year": 2024,
     "originalTitle": "Exploring α-synuclein stability under the external electrostatic field: effect of repeat unit",
     "title": {
@@ -382,7 +402,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-19.webp"
   },
   {
-    "id": 20,
+    "id": 21,
     "year": 2024,
     "originalTitle": "Photovoltaic-driven electro-reforming of poly (ethylene terephthalate)(PET) waste plastics and nitrate pollutants",
     "title": {
@@ -402,7 +422,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-20.webp"
   },
   {
-    "id": 21,
+    "id": 22,
     "year": 2023,
     "originalTitle": "Escin’s multifaceted therapeutic profile in treatment and post-treatment of various cancers: a comprehensive review",
     "title": {
@@ -422,7 +442,7 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     "coverImage": "/images/journals/journal-21.webp"
   },
   {
-    "id": 22,
+    "id": 23,
     "year": 2022,
     "originalTitle": "Valorization of food processing waste to produce valuable polyphenolics",
     "title": {
@@ -451,16 +471,16 @@ export interface YearStat {
 }
 
 export const PROJECTS_YEAR_STATS: YearStat[] = [
-  { year: 2022, count: 1, percentage: 4.5, color: '#64748B' },
-  { year: 2023, count: 1, percentage: 4.5, color: '#3B82F6' },
-  { year: 2024, count: 5, percentage: 22.7, color: '#8B5CF6' },
-  { year: 2025, count: 11, percentage: 50.0, color: '#10B981' },
-  { year: 2026, count: 4, percentage: 18.2, color: '#24356F' },
+  { year: 2022, count: 1, percentage: 4.3, color: '#64748B' },
+  { year: 2023, count: 1, percentage: 4.3, color: '#3B82F6' },
+  { year: 2024, count: 5, percentage: 21.7, color: '#8B5CF6' },
+  { year: 2025, count: 11, percentage: 47.8, color: '#10B981' },
+  { year: 2026, count: 5, percentage: 21.7, color: '#24356F' },
 ];
 
 export const PROJECTS_SUMMARY = {
-  total: 22,
-  scopusWosCount: 17,
+  total: 23,
+  scopusWosCount: 18,
   scopusOnlyCount: 5,
   peakYear: 2025,
   peakCount: 11,

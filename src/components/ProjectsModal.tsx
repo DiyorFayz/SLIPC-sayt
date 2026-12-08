@@ -216,7 +216,7 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
                       2025{t.projectsYearSuffix}
                     </span>
                     <span className="text-[11px] text-[#12715A] font-semibold mt-0.5 block">
-                      11 {t.projectsArticlesLabel} (50%)
+                      11 {t.projectsArticlesLabel} (47.8%)
                     </span>
                   </div>
 

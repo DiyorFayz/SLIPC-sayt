@@ -47,9 +47,9 @@ export const RoomsGrid: React.FC<RoomsGridProps> = ({
         en: "International Research Projects (2022–2026)",
       },
       subtitle: {
-        uz: "22 ta Scopus / Web of Science loyihasi & Statistika",
-        ru: "22 проекта Scopus / Web of Science и статистика",
-        en: "22 Scopus / Web of Science projects & Statistics",
+        uz: "23 ta Scopus / Web of Science loyihasi & Statistika",
+        ru: "23 проекта Scopus / Web of Science и статистика",
+        en: "23 Scopus / Web of Science projects & Statistics",
       },
       actionLabel: {
         uz: "Loyihalarni ko'rish",
