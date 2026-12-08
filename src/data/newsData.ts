@@ -13,6 +13,27 @@ export interface NewsItem {
 
 export const INITIAL_NEWS_ITEMS: NewsItem[] = [
   {
+    id: "news-4-discover-oncology",
+    date: "2026-12-07",
+    category: {
+      uz: "Ilmiy Nashr",
+      ru: "Научная публикация",
+      en: "Scientific Publication",
+    },
+    title: {
+      uz: "Saraton immunoterapiyasi uchun klinikadan oldingi platformalar bo'yicha tadqiqot Discover Oncology (Q2) jurnalida chop etildi",
+      ru: "Исследование доклинических платформ иммунотерапии рака опубликовано в журнале Discover Oncology (Q2)",
+      en: "Preclinical platforms for cancer immunotherapy: model fidelity, tumor–immune dynamics, and translational barriers",
+    },
+    summary: {
+      uz: "Laboratoriyamiz olimlari Dr. Shohid Gulyamov, Dilobarxon Raxmonova, Zarina Zoidova, Anna An, Kamal Rizayev va professor Avez Sharipov hammuallifligidagi ilmiy maqola nufuzli Springer Nature nashriyotining Discover Oncology (Q2) jurnalida online chop etildi.",
+      ru: "Научная статья сотрудников лаборатории — д-ра Шохида Гулямова, Дилобархон Рахмоновой, Зарины Зоидовой, Анны Ан, Камала Ризаева и профессора Авеза Шарипова — опубликована онлайн в журнале Discover Oncology (Q2, Springer Nature).",
+      en: "Co-authored by SLIPC researchers Shokhid Gulyamov, Dilobarkhon Rakhmonova, Zarina Zoidova, Anna An, Kamal Rizaev, and Prof. Avez Sharipov, this article examines model fidelity, tumor–immune dynamics, and translational barriers in Discover Oncology (Q2, Springer Nature).",
+    },
+    link: "https://link.springer.com/article/10.1007/s12672-026-06350-w",
+    image: "/images/news/discover-oncology-2026.webp",
+  },
+  {
     id: "news-1",
     date: "2024-10-18",
     category: {
@@ -75,6 +96,18 @@ export const INITIAL_NEWS_ITEMS: NewsItem[] = [
 ];
 
 export const LOCAL_STORAGE_NEWS_KEY = 'slipc_laboratory_news_data';
+export const DELETED_NEWS_IDS_KEY = 'slipc_laboratory_news_deleted_ids';
+
+function getDeletedNewsIds(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(DELETED_NEWS_IDS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export async function fetchAllNews(): Promise<NewsItem[]> {
   try {
@@ -94,14 +127,25 @@ export async function fetchAllNews(): Promise<NewsItem[]> {
     console.warn('Supabase fetch failed:', err);
   }
 
-  // 2. Fallback to localStorage if modified locally
+  // 2. Fallback to localStorage if modified locally, merging newly added INITIAL_NEWS_ITEMS
   if (typeof window !== 'undefined') {
     const cached = localStorage.getItem(LOCAL_STORAGE_NEWS_KEY);
     if (cached) {
       try {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          const deletedIds = new Set(getDeletedNewsIds());
+          const existingIds = new Set(parsed.map((item: NewsItem) => item.id));
+          const newlyAddedDefaults = INITIAL_NEWS_ITEMS.filter(
+            (item) => !existingIds.has(item.id) && !deletedIds.has(item.id)
+          );
+          const merged = [...newlyAddedDefaults, ...parsed].sort((a, b) =>
+            (b.date || '').localeCompare(a.date || '')
+          );
+          if (newlyAddedDefaults.length > 0) {
+            localStorage.setItem(LOCAL_STORAGE_NEWS_KEY, JSON.stringify(merged));
+          }
+          return merged;
         }
       } catch (e) {}
     }
@@ -131,7 +175,10 @@ export async function saveNewsItem(item: NewsItem): Promise<boolean> {
     } else {
       updated = [item, ...current];
     }
+    updated.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     localStorage.setItem(LOCAL_STORAGE_NEWS_KEY, JSON.stringify(updated));
+    const deletedIds = getDeletedNewsIds().filter((id) => id !== item.id);
+    localStorage.setItem(DELETED_NEWS_IDS_KEY, JSON.stringify(deletedIds));
     return true;
   }
 
@@ -149,6 +196,8 @@ export async function deleteNewsItem(id: string): Promise<boolean> {
     const current = await fetchAllNews();
     const updated = current.filter((n) => n.id !== id);
     localStorage.setItem(LOCAL_STORAGE_NEWS_KEY, JSON.stringify(updated));
+    const deletedIds = Array.from(new Set([...getDeletedNewsIds(), id]));
+    localStorage.setItem(DELETED_NEWS_IDS_KEY, JSON.stringify(deletedIds));
     return true;
   }
 

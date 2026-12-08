@@ -163,11 +163,11 @@ export const NewsModal: React.FC<NewsModalProps> = ({
                     </h3>
 
                     {item.image && (
-                      <div className="my-3 rounded-xl overflow-hidden border border-[#DDE2EF] bg-slate-100 max-h-72">
+                      <div className="my-3 rounded-xl overflow-hidden border border-[#DDE2EF] bg-white max-h-80 flex items-center justify-center p-1.5">
                         <img
                           src={item.image}
                           alt={item.title?.[currentLang] || item.title?.uz || 'Yangilik rasmi'}
-                          className="w-full h-48 sm:h-60 object-cover hover:scale-[1.01] transition-transform duration-300"
+                          className="w-full max-h-72 object-contain rounded-lg hover:scale-[1.01] transition-transform duration-300"
                         />
                       </div>
                     )}
