@@ -14,6 +14,7 @@ import {
   Building2,
   FileText,
   Sparkles,
+  PlayCircle,
 } from 'lucide-react';
 import { TelegramIcon } from '@/components/ui/TelegramIcon';
 import { HistoryModal } from '@/components/HistoryModal';
@@ -142,6 +143,41 @@ export const AboutModal: React.FC<AboutModalProps> = ({
 
             {/* Body */}
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain ios-momentum-scroll modal-scroll-area p-4 sm:p-7 space-y-6 sm:space-y-7 bg-[#F4F6F9] ios-momentum-scroll overscroll-contain">
+              {/* Top Video Showcase (YouTube Embed) */}
+              <div className="rounded-2xl bg-white/95 border border-[#DDE2EF] shadow-sm overflow-hidden">
+                <div className="px-4 sm:px-5 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-2 bg-slate-50/70">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#0F2942]">
+                    <PlayCircle className="w-4 h-4 text-[#108A54] shrink-0" />
+                    <span>
+                      {currentLang === 'uz'
+                        ? 'Laboratoriya haqida video taqdimot'
+                        : currentLang === 'ru'
+                        ? 'Видеопрезентация лаборатории'
+                        : 'Laboratory Video Presentation'}
+                    </span>
+                  </div>
+                  <a
+                    href="https://youtu.be/rqc9yGkgvBo?si=3MT556TBPIxrmmBr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-mono font-semibold text-[#24356F] hover:text-[#108A54] inline-flex items-center gap-1 shrink-0"
+                  >
+                    <span>YouTube</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+                <div className="aspect-video w-full bg-slate-950">
+                  <iframe
+                    src="https://www.youtube.com/embed/rqc9yGkgvBo?rel=0"
+                    title="SLIPC Laboratory Video"
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+
               {/* Laboratory Description */}
               <div className="p-5 sm:p-6 rounded-2xl bg-white/95 border border-[#DDE2EF] shadow-sm">
                 <p className="text-sm text-[#1B1F2A]/90 leading-relaxed font-body whitespace-pre-line">

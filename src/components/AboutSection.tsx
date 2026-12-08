@@ -11,6 +11,7 @@ import {
   Building2,
   X,
   Sparkles,
+  PlayCircle,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HistoryModal } from '@/components/HistoryModal';
@@ -133,6 +134,41 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ currentLang }) => {
           <p className="text-slate-500 mt-3 leading-relaxed">
             {t.sectionAboutSubtitle}
           </p>
+        </div>
+
+        {/* Top Video Showcase (YouTube Embed) */}
+        <div className="mb-8 max-w-4xl rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
+            <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#0F2942]">
+              <PlayCircle className="w-4 h-4 text-[#108A54] shrink-0" />
+              <span>
+                {currentLang === 'uz'
+                  ? 'Laboratoriya haqida video taqdimot'
+                  : currentLang === 'ru'
+                  ? 'Видеопрезентация лаборатории'
+                  : 'Laboratory Video Presentation'}
+              </span>
+            </div>
+            <a
+              href="https://youtu.be/rqc9yGkgvBo?si=3MT556TBPIxrmmBr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] font-mono font-semibold text-[#24356F] hover:text-[#108A54] inline-flex items-center gap-1 shrink-0"
+            >
+              <span>YouTube</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+          <div className="aspect-video w-full bg-slate-950">
+            <iframe
+              src="https://www.youtube.com/embed/rqc9yGkgvBo?rel=0"
+              title="SLIPC Laboratory Video"
+              className="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
         </div>
 
         {/* Laboratory Description */}
