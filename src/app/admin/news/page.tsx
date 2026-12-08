@@ -1,8 +1,15 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
+import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import {
+  fetchUserProfile,
+  isAvezSharipov,
+  isKomilaMamadaliyeva,
+  UserProfile,
+} from '@/lib/supabaseContracts';
 import { markIntroSkipped } from '@/components/IntroSplash';
 import { NewsItem, fetchAllNews, saveNewsItem, deleteNewsItem, INITIAL_NEWS_ITEMS } from '@/data/newsData';
 import {
@@ -23,20 +30,25 @@ import {
   Newspaper,
   ShieldCheck,
   Eye,
+  EyeOff,
   Upload,
   Image as ImageIcon,
   X,
   FileImage,
 } from 'lucide-react';
 
-const ADMIN_STORAGE_KEY = 'slipc_admin_session';
-const MASTER_PASSWORD = 'Diyorfayz2003';
+const LEGACY_ADMIN_STORAGE_KEY = 'slipc_admin_session';
 
 export default function AdminNewsPage() {
-  const [session, setSession] = useState<{ user: { email: string } } | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [authProfile, setAuthProfile] = useState<UserProfile | null>(null);
 
   useEffect(() => {
     markIntroSkipped();
+    // Clean up any legacy localStorage session bypass
+    try {
+      localStorage.removeItem(LEGACY_ADMIN_STORAGE_KEY);
+    } catch {}
   }, []);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -45,6 +57,7 @@ export default function AdminNewsPage() {
   // Form states for login
   const [loginInput, setLoginInput] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submittingAuth, setSubmittingAuth] = useState(false);
 
   // News management states
@@ -75,44 +88,74 @@ export default function AdminNewsPage() {
     image: '',
   });
 
-  // Check auth on load
-  useEffect(() => {
-    async function checkAuth() {
-      try {
-        // 1. Check local admin session
-        if (typeof window !== 'undefined') {
-          const cached = localStorage.getItem(ADMIN_STORAGE_KEY);
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            if (parsed && parsed.email) {
-              setSession({ user: { email: parsed.email } });
-              setLoadingAuth(false);
-              return;
-            }
-          }
-        }
+  const isAuthorizedAdmin = useMemo(() => {
+    if (!session?.user) return false;
+    const metaName =
+      typeof session.user.user_metadata?.full_name === 'string'
+        ? session.user.user_metadata.full_name
+        : null;
+    const fullName = authProfile?.full_name || metaName;
+    return (
+      authProfile?.role === 'admin' ||
+      isAvezSharipov(fullName, session.user.email) ||
+      isKomilaMamadaliyeva(fullName, session.user.email)
+    );
+  }, [session, authProfile]);
 
-        // 2. Check Supabase session
-        const { data: { session: supaSession } } = await supabase.auth.getSession();
-        if (supaSession?.user) {
-          setSession({ user: { email: supaSession.user.email || 'admin@slipc.uz' } });
-        }
-      } catch (err) {
-        console.error('Session check failed:', err);
-      } finally {
-        setLoadingAuth(false);
-      }
+  const hydrateAuthSession = useCallback(async (activeSession: Session | null) => {
+    setSession(activeSession);
+    setAuthProfile(null);
+
+    if (!activeSession?.user) {
+      setLoadingAuth(false);
+      return;
     }
 
-    checkAuth();
+    try {
+      const profile = await fetchUserProfile(activeSession.user.id);
+      setAuthProfile(profile);
+    } catch {
+      setAuthProfile(null);
+    } finally {
+      setLoadingAuth(false);
+    }
   }, []);
 
-  // Fetch news when authenticated
+  // Check Supabase Auth session & listen to changes
   useEffect(() => {
-    if (session) {
+    let mounted = true;
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (mounted) {
+          hydrateAuthSession(data.session ?? null);
+        }
+      })
+      .catch(() => {
+        if (mounted) setLoadingAuth(false);
+      });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (mounted) {
+        hydrateAuthSession(nextSession ?? null);
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, [hydrateAuthSession]);
+
+  // Fetch news only when authenticated as authorized admin
+  useEffect(() => {
+    if (session && isAuthorizedAdmin) {
       loadNews();
     }
-  }, [session]);
+  }, [session, isAuthorizedAdmin]);
 
   async function loadNews() {
     setLoadingNews(true);
@@ -127,46 +170,34 @@ export default function AdminNewsPage() {
     }
   }
 
-  // Handle Login with Master Password & Supabase
+  // Handle Login with Supabase Auth (Komila or Avez Sharipov - admin role)
   async function handleAuthSubmit(e: React.FormEvent) {
     e.preventDefault();
     setAuthError(null);
     setAuthSuccess(null);
     setSubmittingAuth(true);
 
-    const enteredLogin = loginInput.trim() || 'diyor@slipc.uz';
-    const enteredPassword = password.trim();
+    const enteredEmail = loginInput.trim();
+    const enteredPassword = password;
 
     try {
-      // Check Master Password: Diyorfayz2003
-      if (enteredPassword === MASTER_PASSWORD) {
-        const userObj = { email: enteredLogin };
-        localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(userObj));
-        setSession({ user: userObj });
-        setAuthSuccess("Muvaffaqiyatli kirdingiz!");
-        setSubmittingAuth(false);
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: enteredEmail,
+        password: enteredPassword,
+      });
+
+      if (error) {
+        setAuthError(
+          error.message === 'Invalid login credentials'
+            ? "Email yoki parol noto'g'ri. Iltimos, qaytadan tekshirib yozing."
+            : error.message
+        );
         return;
       }
 
-      // Fallback: Check Supabase Auth
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: enteredLogin,
-          password: enteredPassword,
-        });
-
-        if (!error && data.session) {
-          localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify({ email: data.session.user.email }));
-          setSession({ user: { email: data.session.user.email || enteredLogin } });
-          setAuthSuccess("Muvaffaqiyatli kirdingiz!");
-          setSubmittingAuth(false);
-          return;
-        }
-      } catch (supaErr) {
-        // Ignored, will trigger bad password message
+      if (data.session?.user) {
+        await hydrateAuthSession(data.session);
       }
-
-      setAuthError("Parol noto'g'ri kiritildi. Iltimos, qaytadan tekshirib yozing.");
     } catch (err: any) {
       setAuthError(err.message || "Kirishda xatolik yuz berdi.");
     } finally {
@@ -178,9 +209,13 @@ export default function AdminNewsPage() {
   async function handleSignOut() {
     try {
       await supabase.auth.signOut();
-    } catch (e) {}
-    localStorage.removeItem(ADMIN_STORAGE_KEY);
+    } catch {}
+    try {
+      localStorage.removeItem(LEGACY_ADMIN_STORAGE_KEY);
+    } catch {}
     setSession(null);
+    setAuthProfile(null);
+    setNewsList([]);
   }
 
   // Image compression utility using HTML5 Canvas (high quality, small file size)
@@ -372,7 +407,7 @@ export default function AdminNewsPage() {
   }
 
   // ==========================================
-  // 1. LOGIN SCREEN (Diyorfayz2003)
+  // 1. LOGIN SCREEN (Supabase Auth - Admin role)
   // ==========================================
   if (!session) {
     return (
@@ -396,8 +431,8 @@ export default function AdminNewsPage() {
           <h2 className="text-center text-2xl font-bold tracking-tight text-[#101F52] font-display">
             SLIPC Boshqaruv Paneli
           </h2>
-          <p className="mt-1.5 text-center text-xs sm:text-sm text-[#5C6478]">
-            Yangiliklar bo'limini tahrirlash uchun parolni kiriting
+          <p className="mt-1.5 text-center text-xs sm:text-sm text-[#5C6478] px-4">
+            Yangiliklar bo&apos;limini tahrirlash uchun admin hisobingiz (Email va parol) bilan kiring
           </p>
         </div>
 
@@ -420,17 +455,18 @@ export default function AdminNewsPage() {
             <form onSubmit={handleAuthSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Login / Foydalanuvchi nomi
+                  Email
                 </label>
                 <div className="relative rounded-xl border border-slate-200 focus-within:border-[#24356F] focus-within:ring-2 focus-within:ring-[#24356F]/20 transition-all">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                     <Mail className="w-4 h-4" />
                   </div>
                   <input
-                    type="text"
+                    type="email"
+                    required
                     value={loginInput}
                     onChange={(e) => setLoginInput(e.target.value)}
-                    placeholder="admin yoki emailingiz"
+                    placeholder="admin@slipc-lab.uz"
                     className="block w-full pl-10 pr-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 bg-transparent rounded-xl focus:outline-none"
                   />
                 </div>
@@ -438,20 +474,28 @@ export default function AdminNewsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Maxfiy Parol
+                  Parol
                 </label>
                 <div className="relative rounded-xl border border-slate-200 focus-within:border-[#24356F] focus-within:ring-2 focus-within:ring-[#24356F]/20 transition-all">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                     <Key className="w-4 h-4" />
                   </div>
                   <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Parolni kiriting..."
-                    className="block w-full pl-10 pr-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 bg-transparent rounded-xl focus:outline-none"
+                    className="block w-full pl-10 pr-10 py-2.5 text-sm text-slate-800 placeholder-slate-400 bg-transparent rounded-xl focus:outline-none"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                    title={showPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
 
@@ -479,7 +523,7 @@ export default function AdminNewsPage() {
             <div className="mt-6 pt-5 border-t border-slate-100 flex flex-col gap-3">
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Himoyalangan boshqaruv tizimi</span>
+                <span>Supabase Auth • Faqat Admin (Komila &amp; Avez Sharipov)</span>
               </div>
 
               <div className="text-center mt-2">
@@ -492,6 +536,44 @@ export default function AdminNewsPage() {
                 </Link>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // 1.5 UNAUTHORIZED SCREEN (Signed in, but NOT admin / Komila / Avez Sharipov)
+  // ==========================================
+  if (!isAuthorizedAdmin) {
+    return (
+      <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-[#DDE2EF] shadow-lg p-8 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+            <Lock className="w-6 h-6" />
+          </div>
+          <h1 className="text-xl font-bold text-[#101F52] font-display">
+            Kirish taqiqlangan
+          </h1>
+          <p className="text-sm text-[#5C6478]">
+            Yangiliklar bo&apos;limini tahrirlash sahifasi faqat <strong>admin</strong> rolidagi foydalanuvchilar (<strong>Avez Sharipov</strong> va <strong>Komila Mamadaliyeva</strong>) uchun ochiq.
+            Hozirgi hisob ({session.user?.email}) uchun ruxsat yo&apos;q.
+          </p>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#101F52] hover:bg-[#1a3285] text-white text-xs font-semibold cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Boshqa hisob bilan kirish</span>
+            </button>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50"
+            >
+              <span>Asosiy sayt</span>
+            </Link>
           </div>
         </div>
       </div>
@@ -529,7 +611,7 @@ export default function AdminNewsPage() {
 
           <div className="flex items-center gap-3">
             <span className="text-xs text-slate-500 font-mono hidden md:inline-block">
-              {session.user?.email}
+              {authProfile?.full_name || session.user?.email}
             </span>
 
             <Link
