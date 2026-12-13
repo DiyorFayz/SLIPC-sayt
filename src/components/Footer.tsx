@@ -93,6 +93,14 @@ export const Footer: React.FC<FooterProps> = ({
                 {footerOffer.contactLabel}:
               </span>
               <a
+                href="mailto:info@labpharmi.uz"
+                className="inline-flex items-center gap-1.5 text-white hover:text-[#108A54] font-medium transition-colors"
+              >
+                <Mail className="w-4 h-4 text-[#108A54]" />
+                <span>info@labpharmi.uz</span>
+              </a>
+              <span className="text-slate-500 hidden sm:inline">&bull;</span>
+              <a
                 href="mailto:sharipov.avez@gmail.com"
                 className="inline-flex items-center gap-1.5 text-white hover:text-[#108A54] font-medium transition-colors"
               >
