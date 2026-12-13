@@ -59,6 +59,17 @@ const PARTNERS: PartnerItem[] = [
     logo: '/images/partners/zuma-pharma.webp',
     logoAlt: 'ZUMA PHARMA Logo',
   },
+  {
+    id: 'horizon-europe',
+    title: {
+      uz: 'Horizon Europe',
+      ru: 'Horizon Europe',
+      en: 'Horizon Europe',
+    },
+    logo: '/images/partners/horizon-europe.webp',
+    logoAlt: 'Horizon Europe (European Union) Logo',
+    isEmblem: true,
+  },
 ];
 
 export const PartnersSection: React.FC<PartnersSectionProps> = ({ currentLang }) => {
@@ -99,8 +110,8 @@ export const PartnersSection: React.FC<PartnersSectionProps> = ({ currentLang })
         </p>
       </div>
 
-      {/* 4 Clean Minimalist Partner Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      {/* 5 Clean Minimalist Partner Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
         {PARTNERS.map((partner) => (
           <div
             key={partner.id}
