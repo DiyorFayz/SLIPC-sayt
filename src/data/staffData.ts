@@ -302,7 +302,7 @@ export const STAFF_MEMBERS: StaffMember[] = [
   },
   {
     id: "zoitova",
-    name: "Zoitova Z.T.",
+    name: "Zoidova Z.T.",
     image: "/staff/zoitova.svg",
     category: "researchers",
     hasCabinet: true,

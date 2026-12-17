@@ -59,6 +59,33 @@ function formatDisplayDate(raw?: string): string {
   return val;
 }
 
+function parseContractTotalAmount(contract: LabContract): number {
+  const rawDigits = (contract.rawAmount || '').replace(/[^\d]/g, '');
+  if (rawDigits) return Number(rawDigits) || 0;
+  const amountDigits = (contract.amount || '').replace(/[^\d]/g, '');
+  return amountDigits ? Number(amountDigits) || 0 : 0;
+}
+
+function formatSum(value: number): string {
+  return `${Math.max(0, Math.round(value)).toLocaleString('ru-RU')} so'm`;
+}
+
+function getPaymentColorStyle(rawPercent?: number) {
+  const pct = Math.min(100, Math.max(0, Math.round(Number(rawPercent) || 0)));
+  // Interpolate hue smoothly from 0 (Deep Vivid Red) at 0% to 45 (Rich Gold) at 100%
+  const hue = Math.round((pct / 100) * 45);
+  return {
+    pct,
+    gradient: `linear-gradient(145deg, hsl(${hue}, 92%, 46%) 0%, hsl(${hue}, 95%, 34%) 100%)`,
+    borderColor: `hsl(${hue}, 90%, 26%)`,
+    shadow: `0 4px 0 hsl(${hue}, 90%, 22%), 0 8px 16px -4px hsla(${hue}, 85%, 24%, 0.45), inset 0 1px 0 rgba(255,255,255,0.38)`,
+    barColor: `linear-gradient(90deg, rgba(255,255,255,0.85) 0%, #FFFFFF 100%)`,
+    badgeBg: `hsla(${hue}, 92%, 94%, 0.95)`,
+    badgeBorder: `hsla(${hue}, 82%, 58%, 0.55)`,
+    textColor: `hsl(${hue}, 78%, 26%)`,
+  };
+}
+
 function toDateInputValue(raw?: string): string {
   const val = (raw || '').trim();
   if (!val) return '';
@@ -317,25 +344,25 @@ const GLASS_CONTRACT_STATUS_STYLES: Record<
   }
 > = {
   hali_boshlanmagan: {
-    card: 'bg-yellow-200/90 backdrop-blur-md border-yellow-400 hover:border-yellow-500 shadow-sm',
-    headerBorder: 'border-yellow-400/70',
-    innerBox: 'bg-yellow-300/45 backdrop-blur-sm border-yellow-400/80',
-    select: 'bg-yellow-300 text-yellow-950 border-yellow-500 focus:ring-yellow-400',
-    tag: 'bg-yellow-300 text-yellow-950 border-yellow-500/80',
+    card: 'bg-gradient-to-br from-amber-100 via-yellow-100 to-amber-200/95 border-amber-400 shadow-[0_5px_0_#D97706,0_12px_24px_-6px_rgba(217,119,6,0.28),inset_0_1px_0_rgba(255,255,255,0.8)] hover:-translate-y-0.5',
+    headerBorder: 'border-amber-400/70',
+    innerBox: 'bg-white/60 backdrop-blur-sm border-amber-400/70 shadow-inner',
+    select: 'bg-amber-300 text-amber-950 border-amber-500 focus:ring-amber-400 shadow-xs',
+    tag: 'bg-amber-300 text-amber-950 border-amber-500/80 shadow-xs',
   },
   jarayonda: {
-    card: 'bg-blue-200/90 backdrop-blur-md border-blue-400 hover:border-blue-500 shadow-sm',
+    card: 'bg-gradient-to-br from-sky-100 via-blue-100 to-sky-200/95 border-blue-400 shadow-[0_5px_0_#0284C7,0_12px_24px_-6px_rgba(2,132,199,0.28),inset_0_1px_0_rgba(255,255,255,0.8)] hover:-translate-y-0.5',
     headerBorder: 'border-blue-400/70',
-    innerBox: 'bg-blue-300/45 backdrop-blur-sm border-blue-400/80',
-    select: 'bg-blue-300 text-blue-950 border-blue-500 focus:ring-blue-400',
-    tag: 'bg-blue-300 text-blue-950 border-blue-500/80',
+    innerBox: 'bg-white/60 backdrop-blur-sm border-blue-400/70 shadow-inner',
+    select: 'bg-blue-300 text-blue-950 border-blue-500 focus:ring-blue-400 shadow-xs',
+    tag: 'bg-blue-300 text-blue-950 border-blue-500/80 shadow-xs',
   },
   tugallangan: {
-    card: 'bg-green-200/90 backdrop-blur-md border-green-400 hover:border-green-500 shadow-sm',
-    headerBorder: 'border-green-400/70',
-    innerBox: 'bg-green-300/45 backdrop-blur-sm border-green-400/80',
-    select: 'bg-green-300 text-green-950 border-green-500 focus:ring-green-400',
-    tag: 'bg-green-300 text-green-950 border-green-500/80',
+    card: 'bg-gradient-to-br from-emerald-100 via-green-100 to-emerald-200/95 border-emerald-400 shadow-[0_5px_0_#059669,0_12px_24px_-6px_rgba(5,150,105,0.28),inset_0_1px_0_rgba(255,255,255,0.8)] hover:-translate-y-0.5',
+    headerBorder: 'border-emerald-400/70',
+    innerBox: 'bg-white/60 backdrop-blur-sm border-emerald-400/70 shadow-inner',
+    select: 'bg-emerald-300 text-emerald-950 border-emerald-500 focus:ring-emerald-400 shadow-xs',
+    tag: 'bg-emerald-300 text-emerald-950 border-emerald-500/80 shadow-xs',
   },
 };
 
@@ -379,6 +406,11 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
   const [modalAnalyticDraft, setModalAnalyticDraft] = useState('');
   const [trackingError, setTrackingError] = useState<string | null>(null);
   const [savingTracking, setSavingTracking] = useState(false);
+
+  const [paymentContract, setPaymentContract] = useState<LabContract | null>(null);
+  const [paymentInput, setPaymentInput] = useState<string>('0');
+  const [savingPayment, setSavingPayment] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const showNotice = (msg: string, ms = 2500) => {
     setActionNotice(msg);
@@ -472,6 +504,69 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
     setTrackingForm(null);
     setAnalyticDraft('');
     setTrackingError(null);
+  };
+
+  const handleOpenPayment = (contract: LabContract) => {
+    if (!onUpdateTracking) return;
+    const pct = Math.min(100, Math.max(0, Math.round(Number(contract.paymentPercent) || 0)));
+    const total = parseContractTotalAmount(contract);
+    const initialPaid =
+      typeof contract.paidAmount === 'number' && contract.paidAmount > 0
+        ? Math.round(contract.paidAmount)
+        : total > 0
+        ? Math.round((total * pct) / 100)
+        : pct;
+    setPaymentContract(contract);
+    setPaymentInput(String(initialPaid));
+    setPaymentError(null);
+  };
+
+  const handleClosePayment = () => {
+    setPaymentContract(null);
+    setPaymentError(null);
+  };
+
+  const handleSubmitPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!paymentContract || !onUpdateTracking) return;
+    const total = parseContractTotalAmount(paymentContract);
+    const cleaned = Number(String(paymentInput).replace(/[^\d.]/g, ''));
+    if (Number.isNaN(cleaned) || cleaned < 0) {
+      setPaymentError("Iltimos, to'g'ri summa kiriting.");
+      return;
+    }
+
+    let nextPct = 0;
+    if (total > 0) {
+      nextPct = Math.min(100, Math.max(0, Math.round((cleaned / total) * 100)));
+    } else {
+      if (cleaned > 100) {
+        setPaymentError("To'lov foizi 0 dan 100 gacha bo'lishi kerak.");
+        return;
+      }
+      nextPct = Math.round(cleaned);
+    }
+
+    setPaymentError(null);
+    setSavingPayment(true);
+    try {
+      const patch: ContractTrackingPatch = {
+        productArrived: Boolean(paymentContract.productArrived),
+        productArrivedDate: toDateInputValue(paymentContract.productArrivedDate),
+        productId: paymentContract.productId ?? '',
+        analyticListNumbers: paymentContract.analyticListNumbers ?? '',
+        analyticListDate: toDateInputValue(paymentContract.analyticListDate),
+        paymentPercent: nextPct,
+        paidAmount: total > 0 ? Math.round(cleaned) : undefined,
+      };
+      await onUpdateTracking(paymentContract.id, patch);
+      handleClosePayment();
+      showNotice(`To'lov holati saqlandi: ${nextPct}%`, 2800);
+    } catch (err: any) {
+      setPaymentError(err?.message || "Saqlashda xatolik yuz berdi.");
+    } finally {
+      setSavingPayment(false);
+    }
   };
 
   const handleAddAnalyticTagToTracking = () => {
@@ -623,7 +718,11 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
       return (
         c.number.toLowerCase().includes(q) ||
         c.subject.toLowerCase().includes(q) ||
-        c.client.toLowerCase().includes(q)
+        c.client.toLowerCase().includes(q) ||
+        (c.performers || '').toLowerCase().includes(q) ||
+        (c.productId || '').toLowerCase().includes(q) ||
+        (c.analyticListNumbers || '').toLowerCase().includes(q) ||
+        c.status.toLowerCase().includes(q)
       );
     });
 
@@ -739,7 +838,7 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="IFB raqami, tajriba nomi yoki buyurtmachi..."
+              placeholder="Ism, familiya, shartnoma raqami, nomi..."
               className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108A54]/20 focus:border-[#108A54]"
             />
           </div>
@@ -764,35 +863,35 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
           <p className="text-sm">{emptyMessage}</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {filteredContracts.map((contract) => {
             const statusStyles = GLASS_CONTRACT_STATUS_STYLES[contract.status];
 
             return (
               <div
                 key={contract.id}
-                className={`rounded-xl border p-3.5 sm:p-4 transition-all flex flex-col justify-between gap-2.5 ${statusStyles.card}`}
+                className={`rounded-2xl border px-3.5 py-2.5 sm:px-4 sm:py-3 transition-all duration-200 flex flex-col justify-between gap-2 ${statusStyles.card}`}
               >
                 <div
-                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2 ${statusStyles.headerBorder}`}
+                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-1.5 ${statusStyles.headerBorder}`}
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold border ${statusStyles.tag}`}
+                      className={`px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-mono font-bold border ${statusStyles.tag}`}
                     >
                       № {contract.tr}
                     </span>
-                    <span className="font-mono text-xs sm:text-sm font-bold text-[#0F2942]">
+                    <span className="font-mono text-sm sm:text-base font-bold text-[#0F2942]">
                       {contract.number}
                     </span>
-                    <span className="text-xs text-slate-700 font-mono flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-slate-600" />
+                    <span className="text-xs sm:text-sm text-slate-700 font-mono flex items-center gap-1">
+                      <Clock className="w-4 h-4 text-slate-600" />
                       {contract.period}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2 self-end sm:self-auto">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-700">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-700">
                       Holati:
                     </span>
                     {canChangeStatus ? (
@@ -847,42 +946,42 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                 </div>
 
                 <div>
-                  <h3 className="text-sm sm:text-base font-bold text-[#0F2942] leading-snug font-display">
+                  <h3 className="text-base sm:text-lg font-bold text-[#0F2942] leading-snug font-display">
                     {contract.subject}
                   </h3>
                 </div>
 
                 <div
-                  className={`p-2.5 sm:p-3 rounded-lg border ${statusStyles.innerBox} text-xs font-body space-y-2`}
+                  className={`p-2.5 sm:p-3 rounded-lg border ${statusStyles.innerBox} text-sm font-body space-y-1.5`}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 items-start">
                     <div>
-                      <span className="text-[10px] font-mono text-slate-700 uppercase block mb-0.5">
+                      <span className="text-xs font-mono text-slate-700 uppercase block mb-0.5">
                         Shartnoma mablag&apos;i:
                       </span>
-                      <span className="font-bold text-[#0B663E] font-mono text-xs sm:text-sm">
+                      <span className="font-bold text-[#0B663E] font-mono text-sm sm:text-base">
                         {contract.amount}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[10px] font-mono text-slate-700 uppercase block mb-0.5">
+                      <span className="text-xs font-mono text-slate-700 uppercase block mb-0.5">
                         Buyurtmachi:
                       </span>
-                      <span className="font-semibold text-slate-900 flex items-center gap-1 text-xs">
-                        <User className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                      <span className="font-semibold text-slate-900 flex items-center gap-1.5 text-sm">
+                        <User className="w-4 h-4 text-slate-600 shrink-0" />
                         <span>{contract.client || '—'}</span>
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[10px] font-mono text-slate-700 uppercase block mb-0.5">
+                      <span className="text-xs font-mono text-slate-700 uppercase block mb-0.5">
                         Telefon raqami:
                       </span>
-                      <span className="font-semibold text-slate-800 font-mono text-xs flex items-center gap-1">
+                      <span className="font-semibold text-slate-800 font-mono text-sm flex items-center gap-1.5">
                         {contract.phone ? (
                           <>
-                            <Phone className="w-3 h-3 text-slate-600 shrink-0" />
+                            <Phone className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                             <span>{contract.phone}</span>
                           </>
                         ) : (
@@ -890,13 +989,86 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                         )}
                       </span>
                     </div>
+
+                    {/* To'lov holati (0% qizil -> 100% oltin) + Qarzdorlik */}
+                    {(() => {
+                      const totalAmount = parseContractTotalAmount(contract);
+                      const exactPaid =
+                        typeof contract.paidAmount === 'number' && contract.paidAmount > 0
+                          ? Math.round(contract.paidAmount)
+                          : totalAmount > 0
+                          ? Math.round(
+                              (totalAmount *
+                                Math.min(100, Math.max(0, Number(contract.paymentPercent) || 0))) /
+                                100
+                            )
+                          : 0;
+                      const effectivePct =
+                        totalAmount > 0 && typeof contract.paidAmount === 'number' && contract.paidAmount > 0
+                          ? Math.min(100, Math.max(0, Math.round((exactPaid / totalAmount) * 100)))
+                          : contract.paymentPercent;
+                      const payStyle = getPaymentColorStyle(effectivePct);
+                      const debtAmount =
+                        totalAmount > 0 ? Math.max(0, totalAmount - exactPaid) : 0;
+                      return (
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateTracking && handleOpenPayment(contract)}
+                            title={
+                              onUpdateTracking
+                                ? "To'langan summani kiritish"
+                                : "Faqat admin tahrirlay oladi"
+                            }
+                            style={{
+                              background: payStyle.gradient,
+                              borderColor: payStyle.borderColor,
+                              boxShadow: payStyle.shadow,
+                            }}
+                            className={`w-full text-left px-2.5 py-1.5 rounded-xl border text-white transition-all duration-200 ${
+                              onUpdateTracking
+                                ? 'cursor-pointer hover:-translate-y-0.5 active:translate-y-[2px]'
+                                : 'cursor-default'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span className="font-mono font-extrabold text-xs sm:text-sm tracking-wide drop-shadow-xs truncate">
+                                <span className="font-semibold text-white/90 uppercase text-[11px] mr-1">
+                                  To&apos;lov holati:
+                                </span>
+                                {payStyle.pct}%
+                              </span>
+                              {onUpdateTracking && (
+                                <Pencil className="w-3.5 h-3.5 text-white/90 shrink-0" />
+                              )}
+                            </div>
+                            <div className="w-full h-1.5 bg-black/25 rounded-full overflow-hidden mt-1 p-[1px] shadow-inner">
+                              <div
+                                className="h-full rounded-full transition-all duration-300"
+                                style={{
+                                  width: `${payStyle.pct}%`,
+                                  background: payStyle.barColor,
+                                }}
+                              />
+                            </div>
+                            {totalAmount > 0 && (
+                              <div className="mt-1 text-xs font-mono text-white/95 truncate">
+                                {debtAmount > 0
+                                  ? `Qarz: ${formatSum(debtAmount)}`
+                                  : "To'liq to'langan"}
+                              </div>
+                            )}
+                          </button>
+                        </div>
+                      );
+                    })()}
                   </div>
 
-                  <div className="pt-2 border-t border-black/10">
-                    <span className="text-[10px] font-mono text-slate-700 uppercase font-semibold mr-1.5 inline-block">
+                  <div className="pt-1.5 border-t border-black/10">
+                    <span className="text-xs font-mono text-slate-700 uppercase font-semibold mr-1.5 inline-block">
                       Ijrochilari:
                     </span>
-                    <span className="text-slate-900 font-medium text-xs leading-relaxed">
+                    <span className="text-slate-900 font-medium text-sm leading-relaxed">
                       {contract.performers || '—'}
                     </span>
                   </div>
@@ -912,12 +1084,20 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                     const analyticDateLabel = formatDisplayDate(
                       contract.analyticListDate
                     );
-                    const interactiveBtnCls = onUpdateTracking
-                      ? 'cursor-pointer hover:bg-white/95 hover:shadow-xs'
-                      : 'cursor-default';
+                    const getTrackingBtnClass = (isDone: boolean) => {
+                      const colorCls = isDone
+                        ? 'bg-gradient-to-b from-emerald-600/90 to-emerald-700/95 border border-emerald-700/80 border-b-[3px] border-b-emerald-900/85 text-white shadow-[0_3px_8px_-2px_rgba(6,95,70,0.3),inset_0_1px_0_rgba(255,255,255,0.22)]'
+                        : 'bg-gradient-to-b from-rose-400/90 to-rose-500/95 border border-rose-500/75 border-b-[3px] border-b-rose-700/80 text-white shadow-[0_3px_8px_-2px_rgba(190,18,60,0.22),inset_0_1px_0_rgba(255,255,255,0.25)]';
+                      const hoverCls = onUpdateTracking
+                        ? isDone
+                          ? 'cursor-pointer hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-700 hover:shadow-[0_6px_12px_-3px_rgba(6,95,70,0.35),inset_0_1px_0_rgba(255,255,255,0.28)] active:translate-y-0'
+                          : 'cursor-pointer hover:-translate-y-0.5 hover:from-rose-400 hover:to-rose-500 hover:shadow-[0_6px_12px_-3px_rgba(190,18,60,0.28),inset_0_1px_0_rgba(255,255,255,0.3)] active:translate-y-0'
+                        : 'cursor-default';
+                      return `text-left px-2.5 py-1.5 rounded-xl transition-all duration-150 flex items-start justify-between gap-1.5 ${colorCls} ${hoverCls}`;
+                    };
 
                     return (
-                      <div className="pt-2.5 border-t border-black/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                      <div className="pt-2 border-t border-black/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
                         {/* 1. Mahsulot kelganligi holati */}
                         <button
                           type="button"
@@ -930,30 +1110,26 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                               ? "Mahsulot kelganligi holati va sanasini tahrirlash"
                               : "Faqat admin tahrirlay oladi"
                           }
-                          className={`text-left px-2.5 py-2 rounded-lg border transition-all flex items-start justify-between gap-1.5 ${
-                            contract.productArrived
-                              ? 'bg-emerald-50/90 border-emerald-500/50 text-emerald-950'
-                              : 'bg-white/75 border-black/15 text-slate-800'
-                          } ${interactiveBtnCls}`}
+                          className={getTrackingBtnClass(Boolean(contract.productArrived))}
                         >
                           <div className="min-w-0">
-                            <span className="text-[9px] font-mono uppercase tracking-wide text-slate-600 flex items-center gap-1">
-                              <Package className="w-3 h-3 shrink-0 text-[#0F2942]" />
+                            <span className="text-[11px] font-mono uppercase tracking-wide text-white/85 flex items-center gap-1">
+                              <Package className="w-3.5 h-3.5 shrink-0 text-white" />
                               <span>Mahsulot holati</span>
                             </span>
-                            <span className="mt-0.5 block font-semibold text-[11px] leading-tight truncate">
+                            <span className="mt-0.5 block font-semibold text-xs sm:text-sm leading-tight truncate text-white">
                               {contract.productArrived ? (
-                                <span className="text-emerald-800">
+                                <>
                                   Kelgan
                                   {arrivedDateLabel ? ` • ${arrivedDateLabel}` : ''}
-                                </span>
+                                </>
                               ) : (
-                                <span className="text-amber-800">Kelmagan</span>
+                                <>Kelmagan</>
                               )}
                             </span>
                           </div>
                           {onUpdateTracking && (
-                            <Pencil className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
+                            <Pencil className="w-3 h-3 text-white/80 shrink-0 mt-0.5" />
                           )}
                         </button>
 
@@ -969,25 +1145,25 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                               ? "Mahsulot ID raqamini kiritish"
                               : "Faqat admin tahrirlay oladi"
                           }
-                          className={`text-left px-2.5 py-2 rounded-lg border bg-white/75 border-black/15 text-[#0F2942] transition-all flex items-start justify-between gap-1.5 ${interactiveBtnCls}`}
+                          className={getTrackingBtnClass(Boolean(contract.productId?.trim()))}
                         >
                           <div className="min-w-0">
-                            <span className="text-[9px] font-mono uppercase tracking-wide text-slate-600 flex items-center gap-1">
-                              <Hash className="w-3 h-3 shrink-0 text-[#0F2942]" />
+                            <span className="text-[11px] font-mono uppercase tracking-wide text-white/85 flex items-center gap-1">
+                              <Hash className="w-3.5 h-3.5 shrink-0 text-white" />
                               <span>Mahsulot ID</span>
                             </span>
-                            <span className="mt-0.5 block font-mono font-bold text-[11px] truncate">
+                            <span className="mt-0.5 block font-mono font-bold text-xs sm:text-sm truncate text-white">
                               {contract.productId?.trim() ? (
                                 contract.productId
                               ) : (
-                                <span className="font-sans font-medium text-slate-500">
+                                <span className="font-sans font-semibold text-white">
                                   Kiritilmagan
                                 </span>
                               )}
                             </span>
                           </div>
                           {onUpdateTracking && (
-                            <Pencil className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
+                            <Pencil className="w-3 h-3 text-white/80 shrink-0 mt-0.5" />
                           )}
                         </button>
 
@@ -1003,32 +1179,32 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                               ? "Analitik list raqamlarini kiritish"
                               : "Faqat admin tahrirlay oladi"
                           }
-                          className={`text-left px-2.5 py-2 rounded-lg border bg-white/75 border-black/15 text-[#0F2942] transition-all flex items-start justify-between gap-1.5 ${interactiveBtnCls}`}
+                          className={getTrackingBtnClass(analyticTags.length > 0)}
                         >
                           <div className="min-w-0 flex-1">
-                            <span className="text-[9px] font-mono uppercase tracking-wide text-slate-600 flex items-center gap-1">
-                              <ClipboardList className="w-3 h-3 shrink-0 text-[#0F2942]" />
+                            <span className="text-[11px] font-mono uppercase tracking-wide text-white/85 flex items-center gap-1">
+                              <ClipboardList className="w-3.5 h-3.5 shrink-0 text-white" />
                               <span>Analitik list №</span>
                             </span>
                             {analyticTags.length > 0 ? (
-                              <span className="mt-0.5 flex flex-wrap gap-1">
+                              <span className="mt-1 flex flex-wrap gap-1">
                                 {analyticTags.map((num) => (
                                   <span
                                     key={num}
-                                    className="px-1.5 py-0.5 rounded bg-[#0F2942]/10 border border-[#0F2942]/20 font-mono font-bold text-[10px] text-[#0F2942]"
+                                    className="px-2 py-0.5 rounded bg-white/20 border border-white/30 font-mono font-bold text-xs text-white"
                                   >
                                     {num}
                                   </span>
                                 ))}
                               </span>
                             ) : (
-                              <span className="mt-0.5 block font-medium text-[11px] text-slate-500">
+                              <span className="mt-0.5 block font-semibold text-xs sm:text-sm text-white">
                                 Kiritilmagan
                               </span>
                             )}
                           </div>
                           {onUpdateTracking && (
-                            <Pencil className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
+                            <Pencil className="w-3 h-3 text-white/80 shrink-0 mt-0.5" />
                           )}
                         </button>
 
@@ -1044,25 +1220,25 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
                               ? "Analitik list olingan sanasini kiritish"
                               : "Faqat admin tahrirlay oladi"
                           }
-                          className={`text-left px-2.5 py-2 rounded-lg border bg-white/75 border-black/15 text-[#0F2942] transition-all flex items-start justify-between gap-1.5 ${interactiveBtnCls}`}
+                          className={getTrackingBtnClass(Boolean(analyticDateLabel))}
                         >
                           <div className="min-w-0">
-                            <span className="text-[9px] font-mono uppercase tracking-wide text-slate-600 flex items-center gap-1">
-                              <Calendar className="w-3 h-3 shrink-0 text-[#0F2942]" />
+                            <span className="text-[11px] font-mono uppercase tracking-wide text-white/85 flex items-center gap-1">
+                              <Calendar className="w-3.5 h-3.5 shrink-0 text-white" />
                               <span>Analitik list sanasi</span>
                             </span>
-                            <span className="mt-0.5 block font-mono font-bold text-[11px] truncate">
+                            <span className="mt-0.5 block font-mono font-bold text-xs sm:text-sm truncate text-white">
                               {analyticDateLabel ? (
                                 analyticDateLabel
                               ) : (
-                                <span className="font-sans font-medium text-slate-500">
+                                <span className="font-sans font-semibold text-white">
                                   Kiritilmagan
                                 </span>
                               )}
                             </span>
                           </div>
                           {onUpdateTracking && (
-                            <Pencil className="w-3 h-3 text-slate-400 shrink-0 mt-0.5" />
+                            <Pencil className="w-3 h-3 text-white/80 shrink-0 mt-0.5" />
                           )}
                         </button>
                       </div>
@@ -1429,6 +1605,145 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
           </div>
         </div>
       )}
+
+      {/* Admin Payment Amount Modal (Auto % & Debt) */}
+      {paymentContract && onUpdateTracking && (() => {
+        const totalAmount = parseContractTotalAmount(paymentContract);
+        const numericInput = Math.max(0, Number(String(paymentInput).replace(/[^\d.]/g, '')) || 0);
+        const computedPct =
+          totalAmount > 0
+            ? Math.min(100, Math.max(0, Math.round((numericInput / totalAmount) * 100)))
+            : Math.min(100, Math.max(0, Math.round(numericInput)));
+        const debtAmount = totalAmount > 0 ? Math.max(0, totalAmount - numericInput) : 0;
+        const preview = getPaymentColorStyle(computedPct);
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm">
+            <div className="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+              <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold text-[#0F2942] truncate">
+                    To&apos;lov holati
+                  </h3>
+                  <p className="text-xs font-mono text-slate-500 truncate">
+                    № {paymentContract.tr} • {paymentContract.number}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleClosePayment}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmitPayment} className="p-4 sm:p-5 space-y-4">
+                {paymentError && (
+                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
+                    {paymentError}
+                  </div>
+                )}
+
+                {totalAmount > 0 && (
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                    <span className="text-slate-600 font-medium">Shartnoma summasi:</span>
+                    <span className="font-mono font-bold text-[#0F2942]">
+                      {formatSum(totalAmount)}
+                    </span>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    {totalAmount > 0
+                      ? "To'langan summa (so'm)"
+                      : "To'langan qism (0% — 100%)"}
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={totalAmount > 0 ? totalAmount : 100}
+                    required
+                    value={paymentInput}
+                    onChange={(e) => setPaymentInput(e.target.value)}
+                    className="w-full px-3 py-2 text-sm font-mono font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#108A54]/20 focus:border-[#108A54] focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {[0, 25, 50, 75, 100].map((preset) => {
+                    const targetVal =
+                      totalAmount > 0 ? Math.round((totalAmount * preset) / 100) : preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setPaymentInput(String(targetVal))}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold border transition-colors cursor-pointer ${
+                          computedPct === preset
+                            ? 'bg-[#0F2942] text-white border-[#0F2942]'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {preset}%
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div
+                  className="p-3 rounded-xl border text-white space-y-1.5"
+                  style={{
+                    background: preview.gradient,
+                    borderColor: preview.borderColor,
+                    boxShadow: preview.shadow,
+                  }}
+                >
+                  <div className="flex items-center justify-between text-xs font-mono font-bold">
+                    <span>To&apos;lov foizi:</span>
+                    <span>{preview.pct}%</span>
+                  </div>
+                  <div className="w-full h-2 bg-black/25 rounded-full overflow-hidden p-[1px]">
+                    <div
+                      className="h-full rounded-full transition-all duration-200"
+                      style={{
+                        width: `${preview.pct}%`,
+                        background: preview.barColor,
+                      }}
+                    />
+                  </div>
+                  {totalAmount > 0 && (
+                    <div className="flex items-center justify-between text-[11px] font-mono pt-1">
+                      <span>Qolgan qarzdorlik:</span>
+                      <span className="font-bold">
+                        {debtAmount > 0 ? formatSum(debtAmount) : "0 so'm (To'liq)"}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-2 border-t border-slate-200 flex items-center justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleClosePayment}
+                    className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  >
+                    Bekor qilish
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingPayment}
+                    className="px-5 py-2 rounded-xl bg-[#108A54] hover:bg-[#0d6e43] text-white text-xs font-semibold shadow-xs cursor-pointer disabled:opacity-50"
+                  >
+                    {savingPayment ? 'Saqlanmoqda...' : 'Saqlash'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Delete Confirmation Modal */}
       {deletingContract && onDeleteContract && (

@@ -28,7 +28,9 @@ alter table public.lab_contracts
   add column if not exists product_arrived_date text not null default '',
   add column if not exists product_id text not null default '',
   add column if not exists analytic_list_numbers text not null default '',
-  add column if not exists analytic_list_date text not null default '';
+  add column if not exists analytic_list_date text not null default '',
+  add column if not exists payment_percent integer not null default 0,
+  add column if not exists paid_amount bigint not null default 0;
 
 grant usage on schema public to anon, authenticated;
 grant select on table public.lab_contracts to anon;

@@ -17,6 +17,8 @@ export interface LabContract {
   productId?: string;
   analyticListNumbers?: string;
   analyticListDate?: string;
+  paymentPercent?: number;
+  paidAmount?: number;
 }
 
 export const INITIAL_LAB_CONTRACTS: LabContract[] = [

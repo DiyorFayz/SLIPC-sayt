@@ -342,10 +342,16 @@ export const SupabaseContractsPortal: React.FC = () => {
     return contracts.filter((c) => {
       if (statusFilter !== 'all' && c.status !== statusFilter) return false;
       if (!q) return true;
+      const assignedName = c.assigned_to
+        ? (workerNameById.get(c.assigned_to) || '').toLowerCase()
+        : '';
       return (
         c.contract_number.toLowerCase().includes(q) ||
         c.title.toLowerCase().includes(q) ||
-        c.client.toLowerCase().includes(q)
+        c.client.toLowerCase().includes(q) ||
+        c.notes.toLowerCase().includes(q) ||
+        c.status.toLowerCase().includes(q) ||
+        assignedName.includes(q)
       );
     });
   }, [contracts, statusFilter, searchQuery]);
@@ -847,7 +853,7 @@ export const SupabaseContractsPortal: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="IFB raqami, tajriba nomi yoki buyurtmachi..."
+                placeholder="Ism, familiya, shartnoma raqami, nomi..."
                 className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F2942]/15 focus:border-[#0F2942]"
               />
             </div>

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Language } from '@/types/laboratory';
-import { Handshake } from 'lucide-react';
+import { Handshake, ExternalLink } from 'lucide-react';
 
 interface PartnersSectionProps {
   currentLang: Language;
@@ -13,10 +13,43 @@ interface PartnerItem {
   title: Record<Language, string>;
   logo: string;
   logoAlt: string;
+  url: Record<Language, string>;
   isEmblem?: boolean;
 }
 
 const PARTNERS: PartnerItem[] = [
+  {
+    id: 'toshfarmi',
+    title: {
+      uz: 'Toshkent farmatsevtika instituti',
+      ru: 'Ташкентский фармацевтический институт',
+      en: 'Tashkent Pharmaceutical Institute',
+    },
+    logo: '/logo-toshfarmi.webp',
+    logoAlt: 'Toshkent farmatsevtika instituti logotipi',
+    url: {
+      uz: 'https://pharmi.uz',
+      ru: 'https://pharmi.uz',
+      en: 'https://pharmi.uz',
+    },
+    isEmblem: true,
+  },
+  {
+    id: 'nuu-uz',
+    title: {
+      uz: "Mirzo Ulug‘bek nomidagi O‘zbekiston Milliy universiteti",
+      ru: 'Национальный университет Узбекистана имени Мирзо Улугбека',
+      en: 'National University of Uzbekistan named after Mirzo Ulugbek',
+    },
+    logo: '/images/partners/nuu-uz.svg',
+    logoAlt: "Mirzo Ulug‘bek nomidagi O‘zbekiston Milliy universiteti logotipi",
+    url: {
+      uz: 'https://nuu.uz',
+      ru: 'https://nuu.uz/ru',
+      en: 'https://nuu.uz/en',
+    },
+    isEmblem: true,
+  },
   {
     id: 'temur-med-pharm',
     title: {
@@ -26,6 +59,11 @@ const PARTNERS: PartnerItem[] = [
     },
     logo: '/images/partners/temur-med-pharm.webp',
     logoAlt: 'TEMUR MED PHARM Logo',
+    url: {
+      uz: 'https://www.goldenpages.uz/uz/company/?Id=82966',
+      ru: 'https://www.goldenpages.uz/company/?Id=82966',
+      en: 'https://www.goldenpages.uz/en/company/?Id=82966',
+    },
   },
   {
     id: 'ssv-uz',
@@ -36,6 +74,11 @@ const PARTNERS: PartnerItem[] = [
     },
     logo: '/images/partners/uzbekistan-emblem.webp',
     logoAlt: 'O‘zbekiston Respublikasi Sog‘liqni saqlash vazirligi Gerbi',
+    url: {
+      uz: 'https://gov.uz/oz/ssv',
+      ru: 'https://gov.uz/ru/ssv',
+      en: 'https://gov.uz/en/ssv',
+    },
     isEmblem: true,
   },
   {
@@ -47,6 +90,11 @@ const PARTNERS: PartnerItem[] = [
     },
     logo: '/images/partners/edu-ministry.webp',
     logoAlt: 'Oliy ta’lim, fan va innovatsiyalar vazirligi logotipi',
+    url: {
+      uz: 'https://gov.uz/oz/edu',
+      ru: 'https://gov.uz/ru/edu',
+      en: 'https://gov.uz/en/edu',
+    },
     isEmblem: true,
   },
   {
@@ -58,6 +106,11 @@ const PARTNERS: PartnerItem[] = [
     },
     logo: '/images/partners/zuma-pharma.webp',
     logoAlt: 'ZUMA PHARMA Logo',
+    url: {
+      uz: 'https://zumapharma.uz',
+      ru: 'https://zumapharma.uz',
+      en: 'https://zumapharma.uz',
+    },
   },
   {
     id: 'horizon-europe',
@@ -68,6 +121,11 @@ const PARTNERS: PartnerItem[] = [
     },
     logo: '/images/partners/horizon-europe.webp',
     logoAlt: 'Horizon Europe (European Union) Logo',
+    url: {
+      uz: 'https://research-and-innovation.ec.europa.eu/funding/funding-opportunities/funding-programmes-and-open-calls/horizon-europe_en',
+      ru: 'https://research-and-innovation.ec.europa.eu/funding/funding-opportunities/funding-programmes-and-open-calls/horizon-europe_en',
+      en: 'https://research-and-innovation.ec.europa.eu/funding/funding-opportunities/funding-programmes-and-open-calls/horizon-europe_en',
+    },
     isEmblem: true,
   },
 ];
@@ -110,13 +168,22 @@ export const PartnersSection: React.FC<PartnersSectionProps> = ({ currentLang })
         </p>
       </div>
 
-      {/* 5 Clean Minimalist Partner Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
+      {/* 6 Clean Minimalist Interactive Partner Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
         {PARTNERS.map((partner) => (
-          <div
+          <a
             key={partner.id}
-            className="group relative flex flex-col items-center justify-center text-center rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-2xs hover:shadow-md hover:border-[#108A54]/50 transition-all duration-300"
+            href={partner.url[currentLang]}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={partner.title[currentLang]}
+            className="group relative flex flex-col items-center justify-center text-center rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-2xs hover:shadow-md hover:border-[#108A54]/50 transition-all duration-300 cursor-pointer"
           >
+            {/* External link indicator */}
+            <span className="absolute top-3 right-3 text-slate-300 group-hover:text-[#108A54] transition-colors">
+              <ExternalLink className="w-3.5 h-3.5" />
+            </span>
+
             {/* Logo Presentation Frame */}
             <div className="w-full h-32 sm:h-36 rounded-lg bg-[#F8FAFC] border border-[#EDF2F7] p-4 flex items-center justify-center group-hover:bg-[#F1F5F9] transition-colors overflow-hidden">
               <img
@@ -130,11 +197,11 @@ export const PartnersSection: React.FC<PartnersSectionProps> = ({ currentLang })
               />
             </div>
 
-            {/* Partner Name Only */}
+            {/* Partner Name */}
             <h3 className="mt-4 text-base sm:text-lg font-bold font-display text-[#0F2942] tracking-tight group-hover:text-[#108A54] transition-colors leading-snug">
               {partner.title[currentLang]}
             </h3>
-          </div>
+          </a>
         ))}
       </div>
     </section>

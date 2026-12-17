@@ -753,7 +753,7 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
             )}
 
             <Link
-              href="/"
+              href="/#staff-section"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl text-[#0F2942] bg-slate-100 hover:bg-slate-200 transition-colors shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -852,15 +852,17 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
         {/* Contracts Heading */}
         <div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F2942] tracking-tight font-display">
-            Xodim shartnomalari
+            {isSharipovCabinet ? 'Barcha shartnomalar' : 'Xodim shartnomalari'}
           </h2>
-          <p className="text-xs sm:text-sm text-[#475569] mt-1 font-body">
-            {isKomilaCabinet
-              ? "Barcha laboratoriya shartnomalari (admin boshqaruv kabineti — barcha o'zgarishlar real vaqtda saqlanadi)"
-              : member.id === 'mamajonova'
-              ? "Barcha laboratoriya shartnomalari (faqat o'qish rejimi — real vaqtda yangilanadi)"
-              : `Faqat ${member.name} ishtirok etgan shartnomalar ro'yxati`}
-          </p>
+          {!isSharipovCabinet && (
+            <p className="text-xs sm:text-sm text-[#475569] mt-1 font-body">
+              {isKomilaCabinet
+                ? "Barcha laboratoriya shartnomalari (admin boshqaruv kabineti — barcha o'zgarishlar real vaqtda saqlanadi)"
+                : member.id === 'mamajonova'
+                ? "Barcha laboratoriya shartnomalari (faqat o'qish rejimi — real vaqtda yangilanadi)"
+                : `Faqat ${member.name} ishtirok etgan shartnomalar ro'yxati`}
+            </p>
+          )}
         </div>
 
         {/* Filtered Contracts Board */}

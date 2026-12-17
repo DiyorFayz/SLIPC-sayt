@@ -88,7 +88,7 @@ export const CABINET_STAFF_OPTIONS: StaffPerformerOption[] = [
   {
     id: 'zoitova',
     contractName: 'Zoitova Z.T.',
-    displayName: 'Zoitova Z.T.',
+    displayName: 'Zoidova Z.T.',
     roleLabel: 'Kichik ilmiy xodim',
   },
   {
@@ -200,6 +200,10 @@ export function filterContractsForStaff(
   contracts: LabContract[],
   staffId: string
 ): LabContract[] {
+  // Professor Avez Sharipov va Gulyamov Shohid barcha shartnomalarni ko'rishi kerak
+  if (staffId === 'sharipov' || staffId === 'gulyamov') {
+    return contracts;
+  }
   return contracts.filter((contract) =>
     matchesStaffPerformer(contract.performers, staffId)
   );
@@ -290,6 +294,8 @@ export interface ContractTrackingPatch {
   productId: string;
   analyticListNumbers: string;
   analyticListDate: string;
+  paymentPercent?: number;
+  paidAmount?: number;
 }
 
 function isMissingColumnError(message?: string | null): boolean {
@@ -328,6 +334,11 @@ export function mapDbRowToLabContract(
     analyticListDate: String(
       row.analytic_list_date ?? row.analyticListDate ?? ''
     ),
+    paymentPercent: Math.min(
+      100,
+      Math.max(0, Number(row.payment_percent ?? row.paymentPercent ?? 0) || 0)
+    ),
+    paidAmount: Math.max(0, Number(row.paid_amount ?? row.paidAmount ?? 0) || 0),
   };
 }
 
@@ -437,16 +448,27 @@ export async function updateLabContractTrackingInSupabase(
   id: string,
   patch: ContractTrackingPatch
 ): Promise<LabContract> {
+  const updatePayload: Record<string, unknown> = {
+    product_arrived: patch.productArrived,
+    product_arrived_date: patch.productArrived ? patch.productArrivedDate : '',
+    product_id: patch.productId,
+    analytic_list_numbers: patch.analyticListNumbers,
+    analytic_list_date: patch.analyticListDate,
+    updated_at: new Date().toISOString(),
+  };
+  if (typeof patch.paymentPercent === 'number') {
+    updatePayload.payment_percent = Math.min(
+      100,
+      Math.max(0, Math.round(patch.paymentPercent))
+    );
+  }
+  if (typeof patch.paidAmount === 'number') {
+    updatePayload.paid_amount = Math.max(0, Math.round(patch.paidAmount));
+  }
+
   const { data, error } = await supabase
     .from(LAB_CONTRACTS_TABLE)
-    .update({
-      product_arrived: patch.productArrived,
-      product_arrived_date: patch.productArrived ? patch.productArrivedDate : '',
-      product_id: patch.productId,
-      analytic_list_numbers: patch.analyticListNumbers,
-      analytic_list_date: patch.analyticListDate,
-      updated_at: new Date().toISOString(),
-    })
+    .update(updatePayload)
     .eq('id', id)
     .select('*')
     .single();

@@ -171,6 +171,97 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
             {/* Scrollable Body: Oq / Yengil fon (#F3F5FB/40) */}
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain ios-momentum-scroll modal-scroll-area p-5 sm:p-7 space-y-7 bg-[#F3F5FB]/40">
               {/* ========================================================= */}
+              {/* 0. JORIY ILMIY VA XALQARO LOYIHALAR                       */}
+              {/* ========================================================= */}
+              <div className="space-y-4">
+                <div className="relative flex flex-col items-center justify-center pb-3.5 border-b border-[#DDE2EF]">
+                  <h3 className="text-xl sm:text-2xl font-extrabold font-display uppercase tracking-[0.14em] text-center bg-gradient-to-r from-[#0F2942] via-[#12715A] to-[#24356F] bg-clip-text text-transparent drop-shadow-xs">
+                    FAOL GRANT LOYIHALAR
+                  </h3>
+                  <div className="mt-1.5 h-1 w-24 rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-[#24356F]" />
+                  <span className="sm:absolute sm:right-0 sm:top-1 mt-2 sm:mt-0 font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 uppercase">
+                    2 ta faol loyiha
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {/* Loyiha 1: FZ-20200929305 */}
+                  <div className="group relative rounded-2xl bg-white border border-emerald-200/90 border-b-[3px] border-b-emerald-600/70 shadow-[0_6px_18px_-4px_rgba(16,138,84,0.14)] hover:shadow-[0_10px_24px_-4px_rgba(16,138,84,0.22)] transition-all duration-200 overflow-hidden flex flex-col">
+                    <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
+                    <div className="p-4 sm:p-5 flex-1 flex flex-col gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-mono text-xs font-bold text-emerald-800">
+                          <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                          FZ-20200929305
+                        </span>
+                        <span className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                          1.06.23 – 31.05.2027
+                        </span>
+                      </div>
+
+                      <h4 className="text-sm sm:text-[15px] font-bold font-display text-[#0F2942] leading-snug">
+                        &ldquo;Akvaporin kanallarini biologik faol birikmalar yordamida bloklash orqali saraton hujayralari proliferatsiyasini cheklash: molekulyar darajadagi eksperimental tadqiqotlar&rdquo;
+                      </h4>
+
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F3F5FB] border border-[#DDE2EF] self-start">
+                        <Users className="w-3.5 h-3.5 text-[#24356F] shrink-0" />
+                        <span className="text-xs text-[#1B1F2A]">
+                          <span className="font-semibold text-[#5C6478]">Loyiha rahbari:</span>{' '}
+                          <span className="font-bold text-[#0F2942]">k.f.d. Normaxamatov N.S.</span>
+                        </span>
+                      </div>
+
+                      <div className="mt-auto rounded-xl bg-emerald-50/60 border border-emerald-200/70 p-3">
+                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-800 block mb-1">
+                          Loyihaning maqsadi
+                        </span>
+                        <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                          Biologik faol moddalar bilan akvaporin (AKP) kanallarini bloklash orqali saraton hujayralariga ta&apos;sirini in vitro va in vivo tajribalarida o&apos;rganish. Modellashtirish va simulyatsiyalar orqali dorilarning AKP strukturasiga qanday bog&apos;lanishini va kanallarni bloklashning molekular darajadagi mexanizmlarini tadqiq etish.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Loyiha 2: FL-10425057086-son */}
+                  <div className="group relative rounded-2xl bg-white border border-indigo-200/90 border-b-[3px] border-b-indigo-600/70 shadow-[0_6px_18px_-4px_rgba(36,53,111,0.14)] hover:shadow-[0_10px_24px_-4px_rgba(36,53,111,0.22)] transition-all duration-200 overflow-hidden flex flex-col">
+                    <div className="h-1.5 w-full bg-gradient-to-r from-[#24356F] via-indigo-500 to-blue-500" />
+                    <div className="p-4 sm:p-5 flex-1 flex flex-col gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 font-mono text-xs font-bold text-[#24356F]">
+                          <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                          FL-10425057086-son
+                        </span>
+                        <span className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                          01.07.2026 – 30.06.2028
+                        </span>
+                      </div>
+
+                      <h4 className="text-sm sm:text-[15px] font-bold font-display text-[#0F2942] leading-snug">
+                        &ldquo;Steroidlarning salitsil kislotasi bilan kon&apos;yugatlarini saratonga qarshi potensial dori vositasi sifatida sintez qilish va biologik faolligini o&apos;rganish&rdquo; mavzusidagi &ldquo;O&lsquo;zbekiston-Belarus&rdquo; xalqaro qo&lsquo;shma fundamental loyiha
+                      </h4>
+
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F3F5FB] border border-[#DDE2EF] self-start">
+                        <Users className="w-3.5 h-3.5 text-[#24356F] shrink-0" />
+                        <span className="text-xs text-[#1B1F2A]">
+                          <span className="font-semibold text-[#5C6478]">Loyiha rahbari:</span>{' '}
+                          <span className="font-bold text-[#0F2942]">farm.f.d., prof. Sharipov A.T.</span>
+                        </span>
+                      </div>
+
+                      <div className="mt-auto rounded-xl bg-indigo-50/60 border border-indigo-200/70 p-3">
+                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#24356F] block mb-1">
+                          Loyihaning maqsadi
+                        </span>
+                        <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                          Polioksisteroidlarning salisil kislotasi bilan yangi konyugatlarini sintez qilish, ular asosida saraton hujayra kulturalariga nisbatan sitotoksik faollikga ega bo&apos;lgan birikmalarni ishlab chiqish, biologik faolikni namoyon bo&apos;lishi uchun mas&apos;ul bo&apos;lgan strukturaviy funksional guruhlarni aniqlashdir.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* ========================================================= */}
               {/* 1. STATISTICAL SUMMARY & CONCLUSION AT THE VERY TOP       */}
               {/* ========================================================= */}
               <div className="space-y-5">
