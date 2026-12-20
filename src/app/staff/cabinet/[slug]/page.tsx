@@ -34,6 +34,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Award,
+  BarChart3,
   Briefcase,
   ExternalLink,
   Eye,
@@ -850,18 +851,30 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
         </section>
 
         {/* Contracts Heading */}
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F2942] tracking-tight font-display">
-            {isSharipovCabinet ? 'Barcha shartnomalar' : 'Xodim shartnomalari'}
-          </h2>
-          {!isSharipovCabinet && (
-            <p className="text-xs sm:text-sm text-[#475569] mt-1 font-body">
-              {isKomilaCabinet
-                ? "Barcha laboratoriya shartnomalari (admin boshqaruv kabineti — barcha o'zgarishlar real vaqtda saqlanadi)"
-                : member.id === 'mamajonova'
-                ? "Barcha laboratoriya shartnomalari (faqat o'qish rejimi — real vaqtda yangilanadi)"
-                : `Faqat ${member.name} ishtirok etgan shartnomalar ro'yxati`}
-            </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F2942] tracking-tight font-display">
+              {isSharipovCabinet ? 'Barcha shartnomalar' : 'Xodim shartnomalari'}
+            </h2>
+            {!isSharipovCabinet && (
+              <p className="text-xs sm:text-sm text-[#475569] mt-1 font-body">
+                {isKomilaCabinet
+                  ? "Barcha laboratoriya shartnomalari (admin boshqaruv kabineti — barcha o'zgarishlar real vaqtda saqlanadi)"
+                  : member.id === 'mamajonova'
+                  ? "Barcha laboratoriya shartnomalari (faqat o'qish rejimi — real vaqtda yangilanadi)"
+                  : `Faqat ${member.name} ishtirok etgan shartnomalar ro'yxati`}
+              </p>
+            )}
+          </div>
+
+          {isSharipovCabinet && (
+            <Link
+              href="/staff/cabinet/sharipov/hisobot"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2942] hover:bg-[#108A54] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+            >
+              <BarChart3 className="w-4 h-4" />
+              <span>Hisobot</span>
+            </Link>
           )}
         </div>
 
