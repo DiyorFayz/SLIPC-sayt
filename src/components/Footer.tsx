@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Language } from '@/types/laboratory';
 import { TRANSLATIONS } from '@/data/translations';
-import { Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
+import { Mail, Phone, MapPin, ExternalLink, Youtube, Instagram } from 'lucide-react';
 import { TelegramIcon } from '@/components/ui/TelegramIcon';
 
 interface FooterProps {
@@ -131,16 +131,35 @@ export const Footer: React.FC<FooterProps> = ({
                 <Phone className="w-4 h-4 text-[#108A54]" />
                 <span>+998712563738</span>
               </a>
-              <span className="text-slate-500 hidden sm:inline">&bull;</span>
-              <a
-                href="https://t.me/atsharipov"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-[#24A1DE]/25 text-white hover:text-white font-medium transition-all border border-white/20 hover:border-[#24A1DE]/60"
-              >
-                <TelegramIcon className="w-4 h-4 shrink-0" />
-                <span className="font-mono text-xs text-white">@atsharipov</span>
-              </a>
+              <div className="w-full flex flex-wrap items-center gap-2.5 pt-1">
+                <a
+                  href="https://t.me/atsharipov"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-[#24A1DE]/25 text-white hover:text-white font-medium transition-all border border-white/20 hover:border-[#24A1DE]/60"
+                >
+                  <TelegramIcon className="w-3.5 h-3.5 text-[#24A1DE]" />
+                  <span>@atsharipov</span>
+                </a>
+                <a
+                  href="https://www.youtube.com/@slipc_laboratory"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-red-500/25 text-white hover:text-white font-medium transition-all border border-white/20 hover:border-red-400/60"
+                >
+                  <Youtube className="w-4 h-4 text-red-400" />
+                  <span>@slipc_laboratory</span>
+                </a>
+                <a
+                  href="https://www.instagram.com/slipc_laboratory"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-pink-500/25 text-white hover:text-white font-medium transition-all border border-white/20 hover:border-pink-400/60"
+                >
+                  <Instagram className="w-3.5 h-3.5 text-pink-400" />
+                  <span>slipc_laboratory</span>
+                </a>
+              </div>
             </div>
 
             {/* Manzil */}

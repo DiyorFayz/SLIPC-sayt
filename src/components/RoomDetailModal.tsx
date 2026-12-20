@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { LabRoom, Language } from '@/types/laboratory';
 import { TRANSLATIONS } from '@/data/translations';
+import { translateLabTag } from '@/data/tagTranslations';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -324,7 +325,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                                   key={tagIdx}
                                   className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-md bg-[#F3F5FB] text-[#24356F] border border-[#DDE2EF]"
                                 >
-                                  {tag}
+                                  {translateLabTag(tag, currentLang)}
                                 </span>
                               ))}
                             </div>
@@ -452,7 +453,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                                     key={tIdx}
                                     className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-[#E6F4F1] text-[#0A5C54] border border-[#0D9488]/20"
                                   >
-                                    {tag}
+                                    {translateLabTag(tag, currentLang)}
                                   </span>
                                 ))}
                               </div>

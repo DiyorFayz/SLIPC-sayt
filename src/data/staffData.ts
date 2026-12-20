@@ -24,7 +24,7 @@ export const STAFF_MEMBERS: StaffMember[] = [
       ru: "Каждый точный эксперимент — уверенный шаг к здоровью человека.",
       en: "Every precise experiment is a confident step toward human health."
     },
-    orcid: "0000-0001-9231-778X",
+    orcid: "0000-0003-1738-0145",
     telegram: "https://t.me/atsharipov",
     color: "#24356F"
   },
@@ -107,7 +107,7 @@ export const STAFF_MEMBERS: StaffMember[] = [
   {
     id: "mamajonova",
     name: "Mamajonova M.N.",
-    image: "/staff/mamajonova.svg",
+    image: "/staff/mamajonova.webp",
     category: "quality",
     hasCabinet: true,
     title: {
@@ -152,7 +152,7 @@ export const STAFF_MEMBERS: StaffMember[] = [
       ru: "Каждая молекула из сокровищницы природы становится лекарством через фармакологию.",
       en: "Every molecule from nature's treasury becomes healing through modern pharmacology."
     },
-    orcid: "0000-0001-8874-3392",
+    orcid: "0009-0002-8668-1478",
     color: "#12715A"
   },
   {

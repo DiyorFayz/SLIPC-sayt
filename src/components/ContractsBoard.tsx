@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ContractStatus, LabContract } from '@/data/contractsData';
 import {
   CABINET_STAFF_OPTIONS,
@@ -13,6 +14,7 @@ import {
   ArrowUpDown,
   Calendar,
   Check,
+  ChevronDown,
   ClipboardList,
   Clock,
   Hash,
@@ -24,6 +26,7 @@ import {
   Trash2,
   User,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
 
@@ -68,6 +71,37 @@ function parseContractTotalAmount(contract: LabContract): number {
 
 function formatSum(value: number): string {
   return `${Math.max(0, Math.round(value)).toLocaleString('ru-RU')} so'm`;
+}
+
+function getContractPaymentMetrics(contract: LabContract): {
+  totalAmount: number;
+  exactPaid: number;
+  effectivePct: number;
+  debtAmount: number;
+  isFullyPaid: boolean;
+} {
+  const totalAmount = parseContractTotalAmount(contract);
+  const pctFromField = Math.min(
+    100,
+    Math.max(0, Math.round(Number(contract.paymentPercent) || 0))
+  );
+  const exactPaid =
+    typeof contract.paidAmount === 'number' && contract.paidAmount > 0
+      ? Math.round(contract.paidAmount)
+      : totalAmount > 0
+      ? Math.round((totalAmount * pctFromField) / 100)
+      : 0;
+  const effectivePct =
+    totalAmount > 0 &&
+    typeof contract.paidAmount === 'number' &&
+    contract.paidAmount > 0
+      ? Math.min(100, Math.max(0, Math.round((exactPaid / totalAmount) * 100)))
+      : pctFromField;
+  const debtAmount = totalAmount > 0 ? Math.max(0, totalAmount - exactPaid) : 0;
+  const isFullyPaid =
+    totalAmount > 0 ? debtAmount === 0 : effectivePct >= 100;
+
+  return { totalAmount, exactPaid, effectivePct, debtAmount, isFullyPaid };
 }
 
 function getPaymentColorStyle(rawPercent?: number) {
@@ -380,11 +414,30 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
   nextTr,
   defaultPerformers = 'Sharipov A.T.',
   canChangeStatus = false,
-  emptyMessage = "Qidiruv bo'yicha hech qanday shartnoma topilmadi.",
+  emptyMessage = 'Shartnoma topilmadi',
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | ContractStatus>('all');
+  const [paymentFilter, setPaymentFilter] = useState<'all' | 'paid' | 'unpaid'>(
+    'all'
+  );
+  const [paymentMenuOpen, setPaymentMenuOpen] = useState(false);
+  const paymentMenuRef = useRef<HTMLDivElement | null>(null);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+
+  useEffect(() => {
+    if (!paymentMenuOpen) return;
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        paymentMenuRef.current &&
+        !paymentMenuRef.current.contains(event.target as Node)
+      ) {
+        setPaymentMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [paymentMenuOpen]);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   const [modalMode, setModalMode] = useState<'create' | 'edit' | null>(null);
@@ -712,6 +765,12 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
       const matchesStatus = statusFilter === 'all' || c.status === statusFilter;
       if (!matchesStatus) return false;
 
+      if (paymentFilter !== 'all') {
+        const { isFullyPaid } = getContractPaymentMetrics(c);
+        if (paymentFilter === 'paid' && !isFullyPaid) return false;
+        if (paymentFilter === 'unpaid' && isFullyPaid) return false;
+      }
+
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase().trim();
 
@@ -742,14 +801,16 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
         }) || b.tr - a.tr
       );
     });
-  }, [contracts, statusFilter, searchQuery, sortOrder]);
+  }, [contracts, statusFilter, paymentFilter, searchQuery, sortOrder]);
 
   const stats = useMemo(() => {
     const total = contracts.length;
     const inProgress = contracts.filter((c) => c.status === 'jarayonda').length;
     const completed = contracts.filter((c) => c.status === 'tugallangan').length;
     const pending = contracts.filter((c) => c.status === 'hali_boshlanmagan').length;
-    return { total, inProgress, completed, pending };
+    const paid = contracts.filter((c) => getContractPaymentMetrics(c).isFullyPaid).length;
+    const unpaid = total - paid;
+    return { total, inProgress, completed, pending, paid, unpaid };
   }, [contracts]);
 
   return (
@@ -762,98 +823,226 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
       )}
 
       {/* Filter Tabs & Search Bar & Sort */}
-      <div className="bg-white rounded-2xl border border-[#DDE2EF] p-4 sm:p-5 mb-6 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
-          <button
-            onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              statusFilter === 'all'
-                ? 'bg-[#0F2942] text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            Barchasi ({stats.total})
-          </button>
-
-          <button
-            onClick={() => setStatusFilter('jarayonda')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-              statusFilter === 'jarayonda'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'
-            }`}
-          >
-            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-            <span>Jarayonda ({stats.inProgress})</span>
-          </button>
-
-          <button
-            onClick={() => setStatusFilter('hali_boshlanmagan')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-              statusFilter === 'hali_boshlanmagan'
-                ? 'bg-yellow-400 text-yellow-950 shadow-sm'
-                : 'bg-yellow-50 text-yellow-800 border border-yellow-300 hover:bg-yellow-100'
-            }`}
-          >
-            <span className="w-2 h-2 rounded-full bg-yellow-500" />
-            <span>Hali boshlanmagan ({stats.pending})</span>
-          </button>
-
-          <button
-            onClick={() => setStatusFilter('tugallangan')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-              statusFilter === 'tugallangan'
-                ? 'bg-green-600 text-white shadow-sm'
-                : 'bg-green-50 text-green-700 border border-green-200 hover:bg-green-100'
-            }`}
-          >
-            <span className="w-2 h-2 rounded-full bg-green-500" />
-            <span>Tugallangan ({stats.completed})</span>
-          </button>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              const nextOrder = sortOrder === 'asc' ? 'desc' : 'asc';
-              setSortOrder(nextOrder);
-              showNotice(
-                nextOrder === 'asc'
-                  ? "Shartnomalar o'sish tartibida joylashtirildi"
-                  : "Shartnomalar kamayish tartibida joylashtirildi",
-                2000
-              );
-            }}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F2942] shadow-xs transition-all cursor-pointer self-start sm:self-auto"
-            title="Shartnoma raqami bo'yicha tartiblash"
-          >
-            <ArrowUpDown className="w-3.5 h-3.5 text-[#108A54]" />
-            <span>Tartiblash</span>
-          </button>
-
-          <div className="relative w-full sm:w-60">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Ism, familiya, shartnoma raqami, nomi..."
-              className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108A54]/20 focus:border-[#108A54]"
-            />
-          </div>
-
-          {onCreateContract && (
+      <div className="bg-white rounded-2xl border border-[#DDE2EF] p-4 sm:p-5 mb-6 shadow-xs flex flex-col gap-3">
+        {/* Row 1: Status Filter Tabs (left) + Payment Filter, Sort & Compact Search (right) */}
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={handleOpenCreate}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-[#0F2942] hover:bg-[#108A54] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
-              title="Yangi shartnoma yaratish"
+              onClick={() => setStatusFilter('all')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shadow-xs ${
+                statusFilter === 'all'
+                  ? 'bg-[#0F2942] text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
             >
-              <Plus className="w-4 h-4" />
-              <span>Yangi shartnoma yaratish</span>
+              Barchasi ({stats.total})
             </button>
-          )}
+
+            <button
+              type="button"
+              onClick={() =>
+                setStatusFilter((prev) =>
+                  prev === 'jarayonda' ? 'all' : 'jarayonda'
+                )
+              }
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                statusFilter === 'jarayonda'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'
+              }`}
+            >
+              <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+              <span>Jarayonda ({stats.inProgress})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setStatusFilter((prev) =>
+                  prev === 'hali_boshlanmagan' ? 'all' : 'hali_boshlanmagan'
+                )
+              }
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                statusFilter === 'hali_boshlanmagan'
+                  ? 'bg-yellow-400 text-yellow-950 shadow-sm'
+                  : 'bg-yellow-50 text-yellow-800 border border-yellow-300 hover:bg-yellow-100'
+              }`}
+            >
+              <span className="w-2 h-2 rounded-full bg-yellow-500" />
+              <span>Hali boshlanmagan ({stats.pending})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setStatusFilter((prev) =>
+                  prev === 'tugallangan' ? 'all' : 'tugallangan'
+                )
+              }
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                statusFilter === 'tugallangan'
+                  ? 'bg-green-600 text-white shadow-sm'
+                  : 'bg-green-50 text-green-700 border border-green-200 hover:bg-green-100'
+              }`}
+            >
+              <span className="w-2 h-2 rounded-full bg-green-500" />
+              <span>Tugallangan ({stats.completed})</span>
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="relative" ref={paymentMenuRef}>
+              <button
+                type="button"
+                onClick={() => setPaymentMenuOpen((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold shadow-xs transition-all cursor-pointer whitespace-nowrap ${
+                  paymentFilter === 'paid'
+                    ? 'bg-emerald-600 text-white border-emerald-700'
+                    : paymentFilter === 'unpaid'
+                    ? 'bg-rose-600 text-white border-rose-700'
+                    : 'border-slate-200 bg-white hover:bg-slate-50 text-[#0F2942]'
+                }`}
+                title="To'lov holati bo'yicha saralash"
+              >
+                <Wallet
+                  className={`w-3.5 h-3.5 ${
+                    paymentFilter === 'all' ? 'text-[#108A54]' : 'text-white'
+                  }`}
+                />
+                <span>
+                  To&apos;lov holati
+                  {paymentFilter === 'paid'
+                    ? `: To'langan (${stats.paid})`
+                    : paymentFilter === 'unpaid'
+                    ? `: To'lanmagan (${stats.unpaid})`
+                    : ''}
+                </span>
+                {paymentFilter !== 'all' ? (
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPaymentFilter('all');
+                      setPaymentMenuOpen(false);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.stopPropagation();
+                        setPaymentFilter('all');
+                        setPaymentMenuOpen(false);
+                      }
+                    }}
+                    className="ml-0.5 rounded-full p-0.5 hover:bg-black/15"
+                    title="Filtrni tozalash"
+                  >
+                    <X className="w-3 h-3" />
+                  </span>
+                ) : (
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${
+                      paymentMenuOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                )}
+              </button>
+
+              {paymentMenuOpen && (
+                <div className="absolute left-0 mt-2 w-60 bg-white rounded-2xl border border-slate-200 shadow-xl p-2 z-30 space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = paymentFilter === 'paid' ? 'all' : 'paid';
+                      setPaymentFilter(next);
+                      setPaymentMenuOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      paymentFilter === 'paid'
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          paymentFilter === 'paid' ? 'bg-white' : 'bg-emerald-500'
+                        }`}
+                      />
+                      <span>To&apos;langan (100%)</span>
+                    </span>
+                    <span className="font-mono font-bold">{stats.paid}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = paymentFilter === 'unpaid' ? 'all' : 'unpaid';
+                      setPaymentFilter(next);
+                      setPaymentMenuOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      paymentFilter === 'unpaid'
+                        ? 'bg-rose-600 text-white shadow-xs'
+                        : 'bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-200'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          paymentFilter === 'unpaid' ? 'bg-white' : 'bg-rose-500'
+                        }`}
+                      />
+                      <span>To&apos;lanmagan (qarzi bor)</span>
+                    </span>
+                    <span className="font-mono font-bold">{stats.unpaid}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const nextOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+                setSortOrder(nextOrder);
+                showNotice(
+                  nextOrder === 'asc'
+                    ? "Shartnomalar o'sish tartibida joylashtirildi"
+                    : "Shartnomalar kamayish tartibida joylashtirildi",
+                  2000
+                );
+              }}
+              className="inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F2942] shadow-xs transition-all cursor-pointer"
+              title="Shartnoma raqami bo'yicha tartiblash"
+              aria-label="Tartiblash"
+            >
+              <ArrowUpDown className="w-4 h-4 text-[#108A54]" />
+            </button>
+
+            <div className="relative w-36 sm:w-44">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Qidirish..."
+                className="w-full pl-8 pr-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108A54]/20 focus:border-[#108A54]"
+              />
+            </div>
+
+            {onCreateContract && (
+              <button
+                type="button"
+                onClick={handleOpenCreate}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#0F2942] hover:bg-[#108A54] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                title="Yangi shartnoma yaratish"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Yangi shartnoma</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -992,24 +1181,9 @@ export const ContractsBoard: React.FC<ContractsBoardProps> = ({
 
                     {/* To'lov holati (0% qizil -> 100% oltin) + Qarzdorlik */}
                     {(() => {
-                      const totalAmount = parseContractTotalAmount(contract);
-                      const exactPaid =
-                        typeof contract.paidAmount === 'number' && contract.paidAmount > 0
-                          ? Math.round(contract.paidAmount)
-                          : totalAmount > 0
-                          ? Math.round(
-                              (totalAmount *
-                                Math.min(100, Math.max(0, Number(contract.paymentPercent) || 0))) /
-                                100
-                            )
-                          : 0;
-                      const effectivePct =
-                        totalAmount > 0 && typeof contract.paidAmount === 'number' && contract.paidAmount > 0
-                          ? Math.min(100, Math.max(0, Math.round((exactPaid / totalAmount) * 100)))
-                          : contract.paymentPercent;
+                      const { totalAmount, effectivePct, debtAmount } =
+                        getContractPaymentMetrics(contract);
                       const payStyle = getPaymentColorStyle(effectivePct);
-                      const debtAmount =
-                        totalAmount > 0 ? Math.max(0, totalAmount - exactPaid) : 0;
                       return (
                         <div>
                           <button

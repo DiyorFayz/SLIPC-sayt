@@ -880,7 +880,7 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
           nextTr={nextTr}
           defaultPerformers="Sharipov A.T."
           canChangeStatus={canChangeStatus}
-          emptyMessage="Ushbu xodimga tegishli shartnomalar topilmadi."
+          emptyMessage="Shartnoma topilmadi"
         />
       </main>
     </div>

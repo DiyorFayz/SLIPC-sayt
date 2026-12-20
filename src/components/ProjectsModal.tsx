@@ -173,93 +173,162 @@ export const ProjectsModal: React.FC<ProjectsModalProps> = ({
               {/* ========================================================= */}
               {/* 0. JORIY ILMIY VA XALQARO LOYIHALAR                       */}
               {/* ========================================================= */}
-              <div className="space-y-4">
-                <div className="relative flex flex-col items-center justify-center pb-3.5 border-b border-[#DDE2EF]">
-                  <h3 className="text-xl sm:text-2xl font-extrabold font-display uppercase tracking-[0.14em] text-center bg-gradient-to-r from-[#0F2942] via-[#12715A] to-[#24356F] bg-clip-text text-transparent drop-shadow-xs">
-                    FAOL GRANT LOYIHALAR
-                  </h3>
-                  <div className="mt-1.5 h-1 w-24 rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-[#24356F]" />
-                  <span className="sm:absolute sm:right-0 sm:top-1 mt-2 sm:mt-0 font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 uppercase">
-                    2 ta faol loyiha
-                  </span>
-                </div>
+              {(() => {
+                const grantUI = {
+                  uz: {
+                    heading: 'FAOL GRANT LOYIHALAR',
+                    badge: '2 ta faol loyiha',
+                    leaderLabel: 'Loyiha rahbari:',
+                    goalLabel: 'Loyihaning maqsadi',
+                    p1Code: 'FZ-20200929305',
+                    p1Title:
+                      '“Akvaporin kanallarini biologik faol birikmalar yordamida bloklash orqali saraton hujayralari proliferatsiyasini cheklash: molekulyar darajadagi eksperimental tadqiqotlar”',
+                    p1Leader: 'k.f.d. Normaxamatov N.S.',
+                    p1Goal:
+                      "Biologik faol moddalar bilan akvaporin (AKP) kanallarini bloklash orqali saraton hujayralariga ta'sirini in vitro va in vivo tajribalarida o'rganish. Modellashtirish va simulyatsiyalar orqali dorilarning AKP strukturasiga qanday bog'lanishini va kanallarni bloklashning molekular darajadagi mexanizmlarini tadqiq etish.",
+                    p2Code: 'FL-10425057086-son',
+                    p2Title:
+                      '“Steroidlarning salitsil kislotasi bilan kon\'yugatlarini saratonga qarshi potensial dori vositasi sifatida sintez qilish va biologik faolligini o\'rganish” mavzusidagi “O‘zbekiston-Belarus” xalqaro qo‘shma fundamental loyiha',
+                    p2Leader: 'farm.f.d., prof. Sharipov A.T.',
+                    p2Goal:
+                      "Polioksisteroidlarning salisil kislotasi bilan yangi konyugatlarini sintez qilish, ular asosida saraton hujayra kulturalariga nisbatan sitotoksik faollikga ega bo'lgan birikmalarni ishlab chiqish, biologik faolikni namoyon bo'lishi uchun mas'ul bo'lgan strukturaviy funksional guruhlarni aniqlashdir.",
+                  },
+                  ru: {
+                    heading: 'АКТИВНЫЕ ГРАНТОВЫЕ ПРОЕКТЫ',
+                    badge: '2 активных проекта',
+                    leaderLabel: 'Руководитель проекта:',
+                    goalLabel: 'Цель проекта',
+                    p1Code: 'FZ-20200929305',
+                    p1Title:
+                      '«Ограничение пролиферации раковых клеток путём блокирования аквапориновых каналов биологически активными соединениями: экспериментальные исследования на молекулярном уровне»',
+                    p1Leader: 'д.х.н. Нормахаматов Н.С.',
+                    p1Goal:
+                      'Изучение влияния блокирования аквапориновых (AQP) каналов биологически активными веществами на раковые клетки в экспериментах in vitro и in vivo, а также исследование молекулярных механизмов связывания препаратов со структурой AQP с помощью моделирования и симуляций.',
+                    p2Code: '№ FL-10425057086',
+                    p2Title:
+                      'Международный совместный фундаментальный проект «Узбекистан–Беларусь» на тему: «Синтез конъюгатов стероидов с салициловой кислотой в качестве потенциальных противоопухолевых средств и изучение их биологической активности»',
+                    p2Leader: 'д.фарм.н., проф. Шарипов А.Т.',
+                    p2Goal:
+                      'Синтез новых конъюгатов полиоксистероидов с салициловой кислотой, разработка на их основе соединений с цитотоксической активностью в отношении культур раковых клеток и выявление структурно-функциональных групп, ответственных за проявление биологической активности.',
+                  },
+                  en: {
+                    heading: 'ACTIVE GRANT PROJECTS',
+                    badge: '2 Active Projects',
+                    leaderLabel: 'Project Leader:',
+                    goalLabel: 'Project Objective',
+                    p1Code: 'FZ-20200929305',
+                    p1Title:
+                      '“Restricting Cancer Cell Proliferation by Blocking Aquaporin Channels with Biologically Active Compounds: Molecular-Level Experimental Studies”',
+                    p1Leader: 'DSc Normakhamatov N.S.',
+                    p1Goal:
+                      'To investigate the effects of blocking aquaporin (AQP) channels with biologically active compounds on cancer cells in in vitro and in vivo experiments, and to study how drug candidates bind to AQP structures and their molecular blocking mechanisms via modeling and simulations.',
+                    p2Code: 'FL-10425057086',
+                    p2Title:
+                      '“Uzbekistan–Belarus” International Joint Fundamental Project: “Synthesis of Steroid Conjugates with Salicylic Acid as Potential Anticancer Drug Candidates and Study of Their Biological Activity”',
+                    p2Leader: 'DSc, Prof. Sharipov A.T.',
+                    p2Goal:
+                      'Synthesis of novel polyoxysteroid conjugates with salicylic acid, development of compounds exhibiting cytotoxic activity against cancer cell cultures, and identification of the structural functional groups responsible for biological activity.',
+                  },
+                }[currentLang];
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  {/* Loyiha 1: FZ-20200929305 */}
-                  <div className="group relative rounded-2xl bg-white border border-emerald-200/90 border-b-[3px] border-b-emerald-600/70 shadow-[0_6px_18px_-4px_rgba(16,138,84,0.14)] hover:shadow-[0_10px_24px_-4px_rgba(16,138,84,0.22)] transition-all duration-200 overflow-hidden flex flex-col">
-                    <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
-                    <div className="p-4 sm:p-5 flex-1 flex flex-col gap-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-mono text-xs font-bold text-emerald-800">
-                          <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                          FZ-20200929305
-                        </span>
-                        <span className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                          1.06.23 – 31.05.2027
-                        </span>
+                return (
+                  <div className="space-y-4">
+                    <div className="relative flex flex-col items-center justify-center pb-3.5 border-b border-[#DDE2EF]">
+                      <h3 className="text-xl sm:text-2xl font-extrabold font-display uppercase tracking-[0.14em] text-center bg-gradient-to-r from-[#0F2942] via-[#12715A] to-[#24356F] bg-clip-text text-transparent drop-shadow-xs">
+                        {grantUI.heading}
+                      </h3>
+                      <div className="mt-1.5 h-1 w-24 rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-[#24356F]" />
+                      <span className="sm:absolute sm:right-0 sm:top-1 mt-2 sm:mt-0 font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 uppercase">
+                        {grantUI.badge}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      {/* Loyiha 1: FZ-20200929305 */}
+                      <div className="group relative rounded-2xl bg-white border border-emerald-200/90 border-b-[3px] border-b-emerald-600/70 shadow-[0_6px_18px_-4px_rgba(16,138,84,0.14)] hover:shadow-[0_10px_24px_-4px_rgba(16,138,84,0.22)] transition-all duration-200 overflow-hidden flex flex-col">
+                        <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
+                        <div className="p-4 sm:p-5 flex-1 flex flex-col gap-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-mono text-xs font-bold text-emerald-800">
+                              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                              {grantUI.p1Code}
+                            </span>
+                            <span className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                              1.06.23 – 31.05.2027
+                            </span>
+                          </div>
+
+                          <h4 className="text-sm sm:text-[15px] font-bold font-display text-[#0F2942] leading-snug">
+                            {grantUI.p1Title}
+                          </h4>
+
+                          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F3F5FB] border border-[#DDE2EF] self-start">
+                            <Users className="w-3.5 h-3.5 text-[#24356F] shrink-0" />
+                            <span className="text-xs text-[#1B1F2A]">
+                              <span className="font-semibold text-[#5C6478]">
+                                {grantUI.leaderLabel}
+                              </span>{' '}
+                              <span className="font-bold text-[#0F2942]">
+                                {grantUI.p1Leader}
+                              </span>
+                            </span>
+                          </div>
+
+                          <div className="mt-auto rounded-xl bg-emerald-50/60 border border-emerald-200/70 p-3">
+                            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-800 block mb-1">
+                              {grantUI.goalLabel}
+                            </span>
+                            <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                              {grantUI.p1Goal}
+                            </p>
+                          </div>
+                        </div>
                       </div>
 
-                      <h4 className="text-sm sm:text-[15px] font-bold font-display text-[#0F2942] leading-snug">
-                        &ldquo;Akvaporin kanallarini biologik faol birikmalar yordamida bloklash orqali saraton hujayralari proliferatsiyasini cheklash: molekulyar darajadagi eksperimental tadqiqotlar&rdquo;
-                      </h4>
+                      {/* Loyiha 2: FL-10425057086-son */}
+                      <div className="group relative rounded-2xl bg-white border border-indigo-200/90 border-b-[3px] border-b-indigo-600/70 shadow-[0_6px_18px_-4px_rgba(36,53,111,0.14)] hover:shadow-[0_10px_24px_-4px_rgba(36,53,111,0.22)] transition-all duration-200 overflow-hidden flex flex-col">
+                        <div className="h-1.5 w-full bg-gradient-to-r from-[#24356F] via-indigo-500 to-blue-500" />
+                        <div className="p-4 sm:p-5 flex-1 flex flex-col gap-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 font-mono text-xs font-bold text-[#24356F]">
+                              <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                              {grantUI.p2Code}
+                            </span>
+                            <span className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                              01.07.2026 – 30.06.2028
+                            </span>
+                          </div>
 
-                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F3F5FB] border border-[#DDE2EF] self-start">
-                        <Users className="w-3.5 h-3.5 text-[#24356F] shrink-0" />
-                        <span className="text-xs text-[#1B1F2A]">
-                          <span className="font-semibold text-[#5C6478]">Loyiha rahbari:</span>{' '}
-                          <span className="font-bold text-[#0F2942]">k.f.d. Normaxamatov N.S.</span>
-                        </span>
-                      </div>
+                          <h4 className="text-sm sm:text-[15px] font-bold font-display text-[#0F2942] leading-snug">
+                            {grantUI.p2Title}
+                          </h4>
 
-                      <div className="mt-auto rounded-xl bg-emerald-50/60 border border-emerald-200/70 p-3">
-                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-800 block mb-1">
-                          Loyihaning maqsadi
-                        </span>
-                        <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-                          Biologik faol moddalar bilan akvaporin (AKP) kanallarini bloklash orqali saraton hujayralariga ta&apos;sirini in vitro va in vivo tajribalarida o&apos;rganish. Modellashtirish va simulyatsiyalar orqali dorilarning AKP strukturasiga qanday bog&apos;lanishini va kanallarni bloklashning molekular darajadagi mexanizmlarini tadqiq etish.
-                        </p>
+                          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F3F5FB] border border-[#DDE2EF] self-start">
+                            <Users className="w-3.5 h-3.5 text-[#24356F] shrink-0" />
+                            <span className="text-xs text-[#1B1F2A]">
+                              <span className="font-semibold text-[#5C6478]">
+                                {grantUI.leaderLabel}
+                              </span>{' '}
+                              <span className="font-bold text-[#0F2942]">
+                                {grantUI.p2Leader}
+                              </span>
+                            </span>
+                          </div>
+
+                          <div className="mt-auto rounded-xl bg-indigo-50/60 border border-indigo-200/70 p-3">
+                            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#24356F] block mb-1">
+                              {grantUI.goalLabel}
+                            </span>
+                            <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                              {grantUI.p2Goal}
+                            </p>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
-
-                  {/* Loyiha 2: FL-10425057086-son */}
-                  <div className="group relative rounded-2xl bg-white border border-indigo-200/90 border-b-[3px] border-b-indigo-600/70 shadow-[0_6px_18px_-4px_rgba(36,53,111,0.14)] hover:shadow-[0_10px_24px_-4px_rgba(36,53,111,0.22)] transition-all duration-200 overflow-hidden flex flex-col">
-                    <div className="h-1.5 w-full bg-gradient-to-r from-[#24356F] via-indigo-500 to-blue-500" />
-                    <div className="p-4 sm:p-5 flex-1 flex flex-col gap-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 font-mono text-xs font-bold text-[#24356F]">
-                          <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                          FL-10425057086-son
-                        </span>
-                        <span className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                          01.07.2026 – 30.06.2028
-                        </span>
-                      </div>
-
-                      <h4 className="text-sm sm:text-[15px] font-bold font-display text-[#0F2942] leading-snug">
-                        &ldquo;Steroidlarning salitsil kislotasi bilan kon&apos;yugatlarini saratonga qarshi potensial dori vositasi sifatida sintez qilish va biologik faolligini o&apos;rganish&rdquo; mavzusidagi &ldquo;O&lsquo;zbekiston-Belarus&rdquo; xalqaro qo&lsquo;shma fundamental loyiha
-                      </h4>
-
-                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F3F5FB] border border-[#DDE2EF] self-start">
-                        <Users className="w-3.5 h-3.5 text-[#24356F] shrink-0" />
-                        <span className="text-xs text-[#1B1F2A]">
-                          <span className="font-semibold text-[#5C6478]">Loyiha rahbari:</span>{' '}
-                          <span className="font-bold text-[#0F2942]">farm.f.d., prof. Sharipov A.T.</span>
-                        </span>
-                      </div>
-
-                      <div className="mt-auto rounded-xl bg-indigo-50/60 border border-indigo-200/70 p-3">
-                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#24356F] block mb-1">
-                          Loyihaning maqsadi
-                        </span>
-                        <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-                          Polioksisteroidlarning salisil kislotasi bilan yangi konyugatlarini sintez qilish, ular asosida saraton hujayra kulturalariga nisbatan sitotoksik faollikga ega bo&apos;lgan birikmalarni ishlab chiqish, biologik faolikni namoyon bo&apos;lishi uchun mas&apos;ul bo&apos;lgan strukturaviy funksional guruhlarni aniqlashdir.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                );
+              })()}
 
               {/* ========================================================= */}
               {/* 1. STATISTICAL SUMMARY & CONCLUSION AT THE VERY TOP       */}
