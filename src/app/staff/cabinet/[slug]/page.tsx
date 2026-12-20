@@ -838,7 +838,7 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
             <div className="w-full md:w-auto px-4 py-3 rounded-xl bg-[#F4F6FB] border border-[#DDE2EF] text-left md:text-right shrink-0">
               <div className="flex items-center md:justify-end gap-1.5 text-[11px] font-mono uppercase text-[#5C6478]">
                 <FileText className="w-3.5 h-3.5 text-[#108A54]" />
-                <span>Biriktirilgan shartnomalar</span>
+                <span>Jami shartnomalar</span>
               </div>
               <div className="text-2xl font-extrabold text-[#0F2942] font-mono mt-1 flex items-center md:justify-end gap-2">
                 {loadingContracts && (
@@ -870,9 +870,9 @@ export default function StaffCabinetPage({ params }: StaffCabinetPageProps) {
           {isSharipovCabinet && (
             <Link
               href="/staff/cabinet/sharipov/hisobot"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2942] hover:bg-[#108A54] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 sm:min-w-[215px] rounded-xl bg-[#108A54] hover:bg-[#0d6e43] text-white text-sm sm:text-base font-bold shadow-sm transition-colors"
             >
-              <BarChart3 className="w-4 h-4" />
+              <BarChart3 className="w-5 h-5" />
               <span>Hisobot</span>
             </Link>
           )}
