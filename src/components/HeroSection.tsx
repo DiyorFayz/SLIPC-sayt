@@ -60,20 +60,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ currentLang }) => {
           </div>
 
           {/* 3) Official Accreditation Badges & Slogan */}
-          <div className="mt-8 pt-6 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 sm:gap-8">
-            <div className="flex flex-wrap items-center gap-6 sm:gap-10">
+          <div className="mt-5 sm:mt-8 pt-4 sm:pt-6 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-8">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-10">
               <div className="transition-transform hover:scale-105">
                 <img
                   src="/images/badges/iso-17025-certified-badge.webp"
                   alt="ISO/IEC 17025 Certified"
-                  className="h-20 sm:h-24 w-auto object-contain drop-shadow-sm"
+                  className="h-12 sm:h-24 w-auto object-contain drop-shadow-sm"
                 />
               </div>
               <div className="transition-transform hover:scale-105">
                 <img
                   src="/images/badges/glp-certified-badge.webp"
                   alt="Good Laboratory Practice (GLP) Certified"
-                  className="h-24 sm:h-28 w-auto object-contain drop-shadow-sm"
+                  className="h-14 sm:h-28 w-auto object-contain drop-shadow-sm"
                 />
               </div>
             </div>
