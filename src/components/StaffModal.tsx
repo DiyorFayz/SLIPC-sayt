@@ -114,8 +114,10 @@ export const StaffModal: React.FC<StaffModalProps> = ({
             {/* Top Brand Gradient Strip */}
             <div className="h-1 w-full bg-gradient-to-r from-[#0F2942] via-[#1E3D5F] to-[#108A54] shrink-0" />
 
+            {/* Mobile: entire content scrolls so staff cards fill full screen; Desktop: header fixed, body scrolls */}
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain ios-momentum-scroll modal-scroll-area sm:overflow-hidden sm:flex sm:flex-col">
             {/* Header */}
-            <div className="p-4 sm:p-6 bg-white/95 border-b border-[#E2E8F0] flex flex-col gap-4">
+            <div className="p-4 sm:p-6 bg-white/95 border-b border-[#E2E8F0] flex flex-col gap-4 shrink-0">
               <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                 <div className="flex items-start gap-3.5 sm:gap-4">
                   <div className="p-1 rounded-lg bg-white border border-[#E2E8F0] shadow-sm shrink-0">
@@ -217,7 +219,7 @@ export const StaffModal: React.FC<StaffModalProps> = ({
             </div>
 
             {/* Body */}
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain ios-momentum-scroll modal-scroll-area p-5 sm:p-6 bg-[#F3F5FB]/40">
+            <div className="sm:flex-1 sm:min-h-0 sm:overflow-y-auto sm:overscroll-contain sm:ios-momentum-scroll sm:modal-scroll-area p-5 sm:p-6 bg-[#F3F5FB]/40">
               {filteredStaff.length === 0 ? (
                 <div className="text-center py-12 text-[#5C6478]">
                   <p className="text-sm">
@@ -311,6 +313,7 @@ export const StaffModal: React.FC<StaffModalProps> = ({
                   ))}
                 </div>
               )}
+            </div>
             </div>
 
             {/* Footer */}

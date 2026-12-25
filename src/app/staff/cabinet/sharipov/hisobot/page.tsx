@@ -46,11 +46,17 @@ const MONTH_NAMES_UZ = [
   'Dekabr',
 ];
 
+function parseNumericAmount(val: string | undefined): number {
+  const cleaned = (val || '').replace(/,/g, '.').replace(/[^\d.]/g, '');
+  if (!cleaned) return 0;
+  const num = Number(cleaned);
+  return Number.isFinite(num) ? Math.round(num) : 0;
+}
+
 function parseTotalAmount(contract: LabContract): number {
-  const rawDigits = (contract.rawAmount || '').replace(/[^\d]/g, '');
-  if (rawDigits) return Number(rawDigits) || 0;
-  const amountDigits = (contract.amount || '').replace(/[^\d]/g, '');
-  return amountDigits ? Number(amountDigits) || 0 : 0;
+  const raw = parseNumericAmount(contract.rawAmount);
+  if (raw > 0) return raw;
+  return parseNumericAmount(contract.amount);
 }
 
 function getPaymentBreakdown(contract: LabContract) {

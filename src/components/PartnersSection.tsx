@@ -128,6 +128,37 @@ const PARTNERS: PartnerItem[] = [
     },
     isEmblem: true,
   },
+  {
+    id: 'ptu-uz',
+    title: {
+      uz: 'Farmatsevtika texnik universiteti',
+      ru: 'Фармацевтический технический университет',
+      en: 'Pharmaceutical Technical University',
+    },
+    logo: '/images/partners/ptu-uz.webp',
+    logoAlt: 'Farmatsevtika texnik universiteti (PTU) logotipi',
+    url: {
+      uz: 'https://ptu.uz',
+      ru: 'https://ptu.uz',
+      en: 'https://ptu.uz',
+    },
+    isEmblem: true,
+  },
+  {
+    id: 'rusan-pharma',
+    title: {
+      uz: 'Rusan Pharm (Hindiston)',
+      ru: 'Rusan Pharm (Индия)',
+      en: 'Rusan Pharm (India)',
+    },
+    logo: '/images/partners/rusan-pharma.webp',
+    logoAlt: 'Rusan Pharm (India) Logo',
+    url: {
+      uz: 'https://www.rusanpharma.com',
+      ru: 'https://www.rusanpharma.com',
+      en: 'https://www.rusanpharma.com',
+    },
+  },
 ];
 
 export const PartnersSection: React.FC<PartnersSectionProps> = ({ currentLang }) => {

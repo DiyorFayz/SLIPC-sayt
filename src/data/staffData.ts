@@ -50,7 +50,7 @@ export const STAFF_MEMBERS: StaffMember[] = [
       ru: "Точность хроматографии — надёжный фундамент безопасности и эффективности лекарств.",
       en: "Chromatographic precision is the solid foundation of drug safety and efficacy."
     },
-    orcid: "0000-0002-3419-8821",
+    orcid: "0009-0003-4861-1425",
     color: "#12715A"
   },
   {
