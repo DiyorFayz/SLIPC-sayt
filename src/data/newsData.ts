@@ -13,6 +13,27 @@ export interface NewsItem {
 
 export const INITIAL_NEWS_ITEMS: NewsItem[] = [
   {
+    id: "news-5-sifatli-talim-2027",
+    date: "2026-12-25",
+    category: {
+      uz: "Muhim Yangilik",
+      ru: "Важная новость",
+      en: "Featured News",
+    },
+    title: {
+      uz: "Shavkat Mirziyoyev 2027-yilni “Sifatli taʼlim va ilgʻor ilm-fan yili” deb eʼlon qildi",
+      ru: "Шавкат Мирзиёев объявил 2027 год «Годом качественного образования и передовой науки»",
+      en: "Shavkat Mirziyoyev declared 2027 as the 'Year of Quality Education and Advanced Science'",
+    },
+    summary: {
+      uz: "Prezident Oliy Majlis va O‘zbekiston xalqiga Murojaatnomasida kelasi 2027-yilni “Sifatli taʼlim va ilgʻor ilm-fan yili” deb nomlashni taklif qildi.",
+      ru: "В Послании Олий Мажлису и народу Узбекистана Президент объявил название предстоящего 2027 года — «Год качественного образования и передовой науки».",
+      en: "In his Address to the Oliy Majlis and the people of Uzbekistan, the President announced 2027 as the 'Year of Quality Education and Advanced Science'.",
+    },
+    link: "https://daryo.uz/p/731453/",
+    image: "/images/news/sifatli-talim-2027.webp",
+  },
+  {
     id: "news-4-discover-oncology",
     date: "2026-12-07",
     category: {

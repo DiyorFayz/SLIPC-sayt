@@ -316,18 +316,6 @@ export const StaffModal: React.FC<StaffModalProps> = ({
             </div>
             </div>
 
-            {/* Footer */}
-            <div className="p-4 bg-white/90 border-t border-[#DDE2EF] flex items-center justify-between">
-              <span className="text-xs font-mono text-[#5C6478]">
-                {filteredStaff.length} / {STAFF_MEMBERS.length} {t.staffBadgeCount}
-              </span>
-              <button
-                onClick={onClose}
-                className="btn-pharmi btn-pharmi-primary text-xs px-5 py-2 cursor-pointer"
-              >
-                {t.closeModal}
-              </button>
-            </div>
           </motion.div>
         </div>
       )}
